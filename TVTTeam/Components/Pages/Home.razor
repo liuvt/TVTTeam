@@ -1,0 +1,395 @@
+﻿@page "/"
+@rendermode @(new InteractiveServerRenderMode(prerender: true))
+@inject IAdBannerService AdBannerService
+
+<style>
+    .nav-tab:hover .nav-tab-inner {
+        transform: scale(1.05);
+    }
+
+    .nav-tab.active {
+        background-color: #0d6efd; /* hoặc màu bạn muốn */
+    }
+    /* Giảm size chữ trong 2 tab CSGT / Đăng kiểm */
+    .nav-pills .nav-link.nav-tab {
+        font-size: 0.7rem; /* ~11px, nhỏ hơn khá rõ */
+        padding-top: 0.3rem;
+        padding-bottom: 0.3rem;
+    }
+
+    /* Giữ icon như cũ hoặc hơi nhỏ lại */
+    .nav-tab-icon {
+        width: 16px;
+        height: 16px;
+        object-fit: contain;
+    }
+
+    .nav-tab-inner {
+        line-height: 1.1;
+    }
+</style>
+
+<PageTitle>Trang chủ - Tiện ích Tài xế</PageTitle>
+
+<main class="bg-light py-md-4 min-vh-100 py-3">
+
+    <div class="d-flex justify-content-center container">
+        <div class="w-100" style="max-width: 420px;">
+
+            <!-- TIÊU ĐỀ + MÔ TẢ -->
+            <section class="mb-3">
+                <div class="text-center">
+                    <h2 class="mb-1">Tra cứu phạt nguội</h2>
+                    <p class="text-muted small mb-0">
+                        Nhập <b>biển số xe</b> → chọn <b>Loại xe</b> → nhấn <b>Tra cứu</b> → xem kết quả bên dưới.
+                    </p>
+                </div>
+            </section>
+            @if (AdBanners != null && AdBanners.Count > 0)
+            {
+                <section class="mb-3">
+                    <div id="adCarousel" class="carousel slide ad-carousel" data-bs-ride="carousel" data-bs-interval="2000">
+                        <div class="carousel-inner">
+
+                            @for (int i = 0; i < AdBanners.Count; i++)
+                            {
+                                var ad = AdBanners[i];
+                                <div class="carousel-item @(i == 0 ? "active" : "")">
+                                    <a href="@ad.LinkUrl"
+                                       target="@ad.Target"
+                                       rel="noopener"
+                                       class="d-block">
+                                        <img src="@ad.ImageUrl"
+                                             class="d-block w-100 rounded-3 ad-banner-img"
+                                             alt="@ad.Title" />
+                                    </a>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Nút trái/phải -->
+                        <button class="carousel-control-prev" type="button" data-bs-target="#adCarousel" data-bs-slide="prev">
+                            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Trước</span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#adCarousel" data-bs-slide="next">
+                            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                            <span class="visually-hidden">Sau</span>
+                        </button>
+
+                        <!-- Dots -->
+                        <div class="carousel-indicators">
+                            @for (int i = 0; i < AdBanners.Count; i++)
+                            {
+                                <button type="button"
+                                        data-bs-target="#adCarousel"
+                                        data-bs-slide-to="@i"
+                                        class="@(i == 0 ? "active" : "")"
+                                        aria-current="@(i == 0 ? "true" : "false")"
+                                        aria-label="Slide @(i + 1)">
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </section>
+            }
+            <!-- CARD TRA CỨU CHÍNH (giống layout mẫu) -->
+            <section class="card mb-3 border-0 shadow-sm">
+                <div class="card-body">
+
+                    <!-- Tabs (giống 2 tab Cục CSGT / Cục Đăng kiểm) -->
+                    <ul class="nav nav-pills nav-justified very-small mb-3">
+                        <!-- TAB CSGT -->
+                        <li class="nav-item">
+                            <button type="button" disabled
+                                    class="nav-link nav-tab d-flex align-items-center justify-content-center @(activeSource == SearchSource.Csgt ? "active" : "")"
+                                    @onclick="() => SetSource(SearchSource.Csgt)">
+                                <div class="nav-tab-inner d-flex align-items-center">
+                                    <img src="/imgs/csgt.ico"
+                                         alt="Cục CSGT"
+                                         class="nav-tab-icon me-2" />
+                                    <div class="nav-tab-text text-start">
+                                        <div>Tra từ Cục CSGT</div>
+                                    </div>
+                                </div>
+                            </button>
+                        </li>
+
+                        <!-- TAB ĐĂNG KIỂM 
+                        <li class="nav-item">
+                            <button type="button"
+                                     class="nav-link nav-tab d-flex align-items-center justify-content-center text-muted @(activeSource == SearchSource.DangKiem ? "active" : "")"
+                                     @onclick="() => SetSource(SearchSource.DangKiem)">
+                                <div class="nav-tab-inner d-flex align-items-center">
+                                    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAZCAMAAABn0dyjAAAAk1BMVEVHcExMdrZGc7Wou9qnutkAAEkAJpbN2OmLpM7E0eZtj8LN1eeftdZuj8LCz+TBy+HGz+OGn8qOps6judn///+cstXvFx/m7PXx8/j4+vwAQ5/d5fF8mcfV3u2pu9kIT6S0xN7uAgVwkMM+a7AmX6tkicBYf7r3oaTrP0f62Nq9ts4AMZnNVm1LdrbyZWn5wML4s7WYLZbJAAAAFHRSTlMAW1DDtxIq/v79d82Rg8LW1Hp2mBMp5wQAAAGbSURBVCiRdZLpdtsgEIW9yAZqJ91m2EEIJEWO7TTv/3QFVDlOfDp/dMT9mLnAXa2W2m2Oz5Q4wp6Pm9Vj7Rshhac+sPxVptl/lndbCcHiEGzrxUgxSdns7vS1EVThQBEJEQpx9GwA9zHoSRHEqCQshYFKMPLbsl+xcQwfcikJdnByPdsjkQxOzYIaIiVDjAbYVQhXfWyBJQcv7zNwbqdXrfVZgG8DNKWBROsBXrpTBfSFv+q21XnJ+iByi19qHGUBeHGhLl0FzgSAtBayzwbAQAWm7OO94xXwBbZ1xqHqcOK8m+BPx7sLu51FwPcMOI2VyNob53zqMf7TqTY/8ghFSf3Nu6ve+nOYAWbLiJ+3htkGn5LuvdZmWcsm9wLQ3IiT1m0G2nJvubMpN7UVvXUz8XZSfUqhT73NA5KVTb1qI+Po4GuFKyNmfvK1pBHxi259RLk8+JMgAQdxJ5PkLNyeuwTGkYTWMJNTwBxFG+N9YErkBKGj73t1tSOJCYX4FLkaWqMYRUBKUZqH0NYu69+HHElCDsfN7lH+b/0FztY1s6wz9G8AAAAASUVORK5CYII="
+                                         alt="Cục Đăng kiểm"
+                                         class="nav-tab-icon me-2" />
+                                    <div class="nav-tab-text text-start">
+                                        <div>Tra từ</div>
+                                        <div>Cục Đăng kiểm</div>
+                                    </div>
+                                </div>
+                            </button>
+                        </li>-->
+                    </ul>
+
+                    <!-- FORM TRA CỨU -->
+                    <div class="mb-3">
+                        <label for="plateInput" class="form-label small text-muted mb-1">
+                            Nhập biển số xe
+                        </label>
+
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text border-end-0 bg-white">
+                                <span class="text-muted">🚗</span>
+                            </span>
+
+                            <input id="plateInput"
+                                   @bind="textValue"
+                                   class="form-control border-start-0"
+                                   autocomplete="off"
+                                   placeholder="Ví dụ: 83F00101" />
+                        </div>
+
+                        <div class="form-text very-small">
+                            Chỉ nhập biển số xe ô tô của bạn. Ví dụ đúng: <code>83F00101</code>.
+                        </div>
+                    </div>
+
+                    <!-- TRẠNG THÁI KIỂM TRA NGAY TRONG CARD -->
+                    @if (isLoading)
+                    {
+                        <div class="alert alert-info small mb-3 py-2">
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                            Đang tra cứu dữ liệu phạt nguội...
+                        </div>
+                    }
+                    else if (!string.IsNullOrEmpty(errorMessage))
+                    {
+                        <div class="alert alert-danger small mb-3 py-2">
+                            @errorMessage
+                        </div>
+                    }
+                    else if (violations != null && violations.Count > 0)
+                    {
+                        <div class="alert alert-success small d-flex align-items-center mb-3 py-2">
+                            <span class="me-2">✅</span>
+                            <span>
+                                Tìm thấy <b>@violations.Count</b> kết quả cho biển số:
+                                <b>@result</b>.
+                            </span>
+                        </div>
+                    }
+                    else if (!string.IsNullOrWhiteSpace(result))
+                    {
+                        <div class="alert alert-warning small mb-3 py-2">
+                            Không tìm thấy thông tin vi phạm cho biển số: <b>@result</b>.
+                        </div>
+                    }
+
+                    <!-- NÚT TRA CỨU (màu nổi, như “Tra ngay”) -->
+                    <button class="btn btn-lg w-100 text-white"
+                            type="button"
+                            style="background-color:#ff2b6c;border-color:#ff2b6c;"
+                            @onclick="SubmitForm"
+                            disabled="@isLoading">
+                        @if (isLoading)
+                        {
+                            <span class="spinner-border spinner-border-sm me-2" role="status"></span>
+                            <span>Đang tra cứu...</span>
+                        }
+                        else
+                        {
+                            <span>Tra ngay</span>
+                        }
+                    </button>
+
+                </div>
+            </section>
+
+            <!-- KHU VỰC HIỂN THỊ LIST KẾT QUẢ CHI TIẾT -->
+            @if (!isLoading && string.IsNullOrEmpty(errorMessage) && violations != null && violations.Count > 0)
+            {
+                <section class="mb-2">
+                    <h5 class="mb-2">Chi tiết vi phạm</h5>
+                </section>
+
+                @foreach (var v in violations)
+                {
+                    <section class="card mb-3 border-0 shadow-sm">
+                        <div class="card-body">
+
+                            <!-- Header mỗi kết quả -->
+                            <div class="border-bottom mb-3 pb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <div>
+                                        <div class="text-uppercase very-small text-muted">Biển số</div>
+                                        <div class="h5 fw-bold mb-0">@v.licensePlate</div>
+                                    </div>
+
+                                    <div class="text-end">
+                                        <div class="very-small text-muted">Trạng thái</div>
+                                        <span class="@GetStatusBadgeClass(v.status)">
+                                            @(!string.IsNullOrWhiteSpace(v.status) ? v.status : "Không rõ")
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="text-muted small mt-1">
+                                    @v.vehicleType
+                                    @if (!string.IsNullOrWhiteSpace(v.plateColor))
+                                    {
+                                        <span> • @v.plateColor</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <!-- Body chi tiết -->
+                            <dl class="row small mb-0">
+                                <dt class="col-md-3 col-lg-2 text-muted col-3">Thời gian</dt>
+                                <dd class="col-md-9 col-lg-10 col-9">
+                                    @v.violationTime
+                                </dd>
+
+                                <dt class="col-md-3 col-lg-2 text-muted col-3">Địa điểm</dt>
+                                <dd class="col-md-9 col-lg-10 col-9">
+                                    @v.violationLocation
+                                </dd>
+
+                                <dt class="col-md-3 col-lg-2 text-muted col-3">Hành vi</dt>
+                                <dd class="col-md-9 col-lg-10 col-9">
+                                    @v.violationBehavior
+                                </dd>
+
+                                <dt class="col-md-3 col-lg-2 text-muted col-3">Đơn vị</dt>
+                                <dd class="col-md-9 col-lg-10 col-9">
+                                    @v.detectingUnit
+                                </dd>
+                            </dl>
+                        </div>
+                    </section>
+                }
+            }
+            else if (!isLoading && string.IsNullOrEmpty(errorMessage) && !string.IsNullOrWhiteSpace(result) && (violations == null || violations.Count == 0))
+            {
+                <!-- Đã tra mà không có kết quả -->
+                <section class="alert alert-warning rounded-3 small mt-1 border-0 shadow-sm">
+                    Không có dữ liệu vi phạm cho biển số: <b>@result</b>.
+                </section>
+            }
+            else
+            {
+                <!-- Trạng thái giới thiệu ban đầu -->
+                <section class="text-muted very-small mt-3">
+                    Trang này giúp bạn tra cứu nhanh thông tin phạt nguội theo biển số xe trên toàn quốc.
+                </section>
+            }
+
+        </div>
+    </div>
+    <!--
+    <div class="ma-4 mt-3">
+        <div class="about-block-title mb-1">
+            Playlist YouTube – TVT Team
+        </div>
+
+        <div class="ratio ratio-16x9">
+            <iframe width="560" height="315" src="https://www.youtube.com/embed/videoseries?si=bN1fcWinFZlkNZAV&amp;list=PL1Tw82FnSzF4s6O-L9PD31zTJPJ26_U_a" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+        </div>
+    </div>
+    -->
+    
+
+    
+
+</main>
+
+@code {
+    private string textValue = "";
+    private string result = "";
+    private string? errorMessage;
+    private bool isLoading = false;
+
+    [Inject]
+    private IViolationService service { get; set; } = default!;
+
+    private List<Violation> violations { get; set; } = new();
+
+    private List<AdBanner> AdBanners = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        AdBanners = (await AdBannerService.GetAllAsync()).ToList(); // Lấy thằng từ SQL
+    }
+
+    private enum SearchSource
+    {
+        Csgt,
+        DangKiem
+    }
+
+    private SearchSource activeSource = SearchSource.Csgt;
+
+    private void SetSource(SearchSource source)
+    {
+        activeSource = source;
+        // Nếu muốn: clear kết quả khi đổi tab
+        violations = new();
+        errorMessage = null;
+    }
+
+    private async Task SubmitForm()
+    {
+        errorMessage = null;
+        violations = new();
+        result = "";
+
+        if (!textValue.TryValidateAndNormalizePlate(out var normalizedPlate, out var plateError))
+        {
+            errorMessage = plateError;
+            return;
+        }
+
+        try
+        {
+            isLoading = true;
+            result = normalizedPlate;
+
+            if (activeSource == SearchSource.Csgt)
+            {
+                violations = await service.Gets(normalizedPlate) ?? new List<Violation>();
+            }
+            else if (activeSource == SearchSource.DangKiem)
+            {
+                // TODO: gọi API đăng kiểm
+                // violations = await service.GetFromDangKiem(normalizedPlate) ?? new List<Violation>();
+            }
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Có lỗi xảy ra khi tra cứu. Vui lòng thử lại sau.";
+            Console.WriteLine(ex);
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    // Badge trạng thái
+    private string GetStatusBadgeClass(string? status)
+    {
+        if (string.IsNullOrWhiteSpace(status))
+            return "badge bg-secondary";
+
+        var s = status.ToLowerInvariant();
+
+        if (s.Contains("chưa") || s.Contains("đang"))
+            return "badge bg-warning text-dark";
+
+        if (s.Contains("đã xử lý") || s.Contains("đã nộp"))
+            return "badge bg-success";
+
+        return "badge bg-danger";
+    }
+}
