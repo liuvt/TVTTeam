@@ -33,6 +33,22 @@ bld/
 [Ll]og/
 [Ll]ogs/
 
+/.vs
+/node_modules/.bin/mkdirp
+/node_modules
+/node_modules/.bin
+/TVTTeam/ggsheetaccount.json
+/package-lock.json
+/package.json
+/tailwind.extension.json
+/TVTTeam/.vs
+/TVTTeam/Publish
+/TVTTeam/bin
+/TVTTeam/obj
+/TVTTeam.Libraries/bin
+/TVTTeam.Libraries/obj
+
+
 # Visual Studio 2015/2017 cache/options directory
 .vs/
 # Uncomment if you have tasks that create the project's static files in wwwroot

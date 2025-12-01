@@ -3,7 +3,8 @@ using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using TVTTeam.Components;
+using TVTTeam.Libraries.Entities;
+using TVTTeam.Libraries.Models.GGSheets;
 using TVTTeam.Services.Interfaces;
 
 namespace TVTTeam.Controllers;
@@ -23,9 +24,8 @@ public class AuthController : ControllerBase
         this.configuration = _configuration;
     }
 
-    /*
     [HttpPost("Login")]
-    public async Task<ActionResult<string>> Login(AppUser model)
+    public async Task<ActionResult<string>> Login(GGSUserLoginDto model)
     {
         try
         {
@@ -44,9 +44,8 @@ public class AuthController : ControllerBase
                                                                 "Error: " + ex.Message);
         }
     }
-    */
-    /* Tạo token */
-    /*
+
+    /* Tạo token*/
     private async Task<string> CreateToken(GGSUser user)
     {
         try
@@ -83,6 +82,5 @@ public class AuthController : ControllerBase
             throw new Exception(ex.Message);
         }
     }
-    */
 }
 
