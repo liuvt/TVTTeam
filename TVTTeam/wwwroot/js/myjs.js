@@ -1,39 +1,25 @@
-﻿function initAdCarousel() {
-    const carousels = document.querySelectorAll('[data-ad-carousel="true"]');
-    if (!carousels.length) return;
-
-    carousels.forEach(root => {
-        const track = root.querySelector('.ad-carousel-track');
-        const items = root.querySelectorAll('.ad-carousel-item');
-        const dots = root.querySelectorAll('.ad-carousel-dot');
-        const prevBtn = root.querySelector('[data-control="prev"]');
-        const nextBtn = root.querySelector('[data-control="next"]');
-
+﻿(function () {
+    function initCarousel(root) {
+        const track = root.querySelector('[data-tvt-carousel-track]');
+        const items = root.querySelectorAll('[data-tvt-carousel-item]');
+        const dots = root.querySelectorAll('[data-tvt-carousel-dot]');
+        const prevBtn = root.querySelector('[data-tvt-carousel-prev]');
+        const nextBtn = root.querySelector('[data-tvt-carousel-next]');
         if (!track || items.length === 0) return;
 
         let index = 0;
-        const interval = parseInt(root.getAttribute('data-interval')) || 3000;
-        let timer = null;
+        const intervalMs = parseInt(root.getAttribute('data-interval')) || 2000;
+        let timerId = null;
 
-        function getSlideWidth() {
-            // chiều rộng khung hiển thị
-            return root.clientWidth || items[0].clientWidth || 0;
-        }
-
-        function setActive(newIndex) {
+        function updateSlide(newIndex) {
             if (items.length === 1) {
-                // chỉ 1 banner thì khỏi chạy
                 index = 0;
             } else {
                 index = (newIndex + items.length) % items.length;
             }
 
-            const width = getSlideWidth();
-            const offset = -index * width;
-
-            console.log('[Carousel]', { index, width, offset });
-
-            track.style.transform = `translateX(${offset}px)`;
+            const offsetPercent = -index * 100;
+            track.style.transform = `translateX(${offsetPercent}%)`;
 
             dots.forEach((dot, i) => {
                 if (i === index) {
@@ -49,35 +35,36 @@
         function startAuto() {
             stopAuto();
             if (items.length <= 1) return;
-            timer = setInterval(() => {
-                setActive(index + 1);
-            }, interval);
+            timerId = setInterval(() => {
+                updateSlide(index + 1);
+            }, intervalMs);
         }
 
         function stopAuto() {
-            if (timer) {
-                clearInterval(timer);
-                timer = null;
+            if (timerId) {
+                clearInterval(timerId);
+                timerId = null;
             }
         }
 
         if (prevBtn) {
             prevBtn.addEventListener('click', () => {
-                setActive(index - 1);
+                updateSlide(index - 1);
                 startAuto();
             });
         }
 
         if (nextBtn) {
             nextBtn.addEventListener('click', () => {
-                setActive(index + 1);
+                updateSlide(index + 1);
                 startAuto();
             });
         }
 
-        dots.forEach((dot, i) => {
+        dots.forEach(dot => {
+            const i = parseInt(dot.getAttribute('data-index'));
             dot.addEventListener('click', () => {
-                setActive(i);
+                updateSlide(i);
                 startAuto();
             });
         });
@@ -85,15 +72,18 @@
         root.addEventListener('mouseenter', stopAuto);
         root.addEventListener('mouseleave', startAuto);
 
-        // Khởi tạo
-        setActive(0);
+        updateSlide(0);
         startAuto();
-    });
-}
-
-// TỰ ĐỘNG CHẠY KHI TRANG LOAD XONG
-window.addEventListener('load', () => {
-    if (typeof initAdCarousel === 'function') {
-        initAdCarousel();
     }
-});
+
+    function initAllCarousels() {
+        const carousels = document.querySelectorAll('[data-tvt-carousel]');
+        carousels.forEach(initCarousel);
+    }
+
+    window.TVTCarousel = {
+        initAll: initAllCarousels
+    };
+
+    window.addEventListener('load', initAllCarousels);
+})();

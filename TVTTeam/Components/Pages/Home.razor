@@ -18,63 +18,8 @@
                     </p>
                 </div>
             </section>
-            <div class="ad-carousel-track flex transition-transform duration-500 ease-out">
-                <!-- Ads Banner-->
-                @if (AdBanners != null && AdBanners.Count > 0)
-                {
-                    <section class="mb-4">
-                        <div id="adCarousel"
-                             data-ad-carousel="true"
-                             class="relative w-full overflow-hidden bg-white shadow-sm border border-slate-100"
-                             data-interval="2000">
-                            <div class="ad-carousel-item min-w-full flex-shrink-0">
-                                <div class="ad-carousel-track flex transition-transform duration-500 ease-out">
-                                    @for (int i = 0; i < AdBanners.Count; i++)
-                                    {
-                                        var ad = AdBanners[i];
-                                        <div class="ad-carousel-item min-w-full flex-shrink-0">
-                                            <a href="@ad.LinkUrl"
-                                               target="@ad.Target"
-                                               rel="noopener"
-                                               class="block">
-                                                <img src="@ad.ImageUrl"
-                                                     class="block w-full h-32 md:h-40 object-fill"
-                                                     alt="@ad.Title" />
-                                            </a>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
 
-                            <!-- Nút trái/phải -->
-                            <button type="button"
-                                    class="absolute left-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/80 shadow text-slate-700 hover:bg-white"
-                                    data-control="prev">
-                                <span class="sr-only">Trước</span>
-                                <span class="inline-block text-xs font-bold">&lt;</span>
-                            </button>
-                            <button type="button"
-                                    class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/80 shadow text-slate-700 hover:bg-white"
-                                    data-control="next">
-                                <span class="sr-only">Sau</span>
-                                <span class="inline-block text-xs font-bold">&gt;</span>
-                            </button>
-
-                            <!-- Dots -->
-                            <div class="absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1.5">
-                                @for (int i = 0; i < AdBanners.Count; i++)
-                                {
-                                    <button type="button"
-                                            class="ad-carousel-dot h-2 w-2 rounded-full bg-slate-300 @(i == 0 ? "scale-125 bg-pink-500" : "")"
-                                            data-index="@i"
-                                            aria-label="Slide @(i + 1)">
-                                    </button>
-                                }
-                            </div>
-                        </div>
-                    </section>
-                }
-            </div>
+            <AdBannerDisplay AdBanners="@datasAds" Interval="2000" />
 
             <!-- CARD TRA CỨU CHÍNH -->
             <section class="mb-4 rounded-2xl border border-slate-100 bg-white shadow-sm">
@@ -252,7 +197,7 @@
     [Inject]
     private IViolationService service { get; set; } = default!;
     private List<Violation> violations { get; set; } = new();
-    private List<AdBanner> AdBanners = new();
+    private List<AdBanner> datasAds = new();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -264,7 +209,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        AdBanners = (await AdBannerService.GetAllAsync()).ToList();
+        datasAds = (await AdBannerService.GetAllAsync()).ToList();
     }
 
     private async Task SubmitForm()
