@@ -1,6 +1,10 @@
 ﻿using Google.Apis.Auth.OAuth2;
 using Google.Apis.Services;
 using Google.Apis.Sheets.v4;
+using Google.Apis.Sheets.v4.Data;
+using TVTTeam.Extensions;
+using TVTTeam.Libraries.Entities;
+using TVTTeam.Libraries.Models.GGSheets;
 using TVTTeam.Services.Interfaces;
 
 namespace TVTTeam.Services;
@@ -12,11 +16,11 @@ public class AuthService : IAuthService
     private SheetsService sheetsService;
     private readonly string[] Scopes = { SheetsService.Scope.Spreadsheets };
     private readonly string CredentialGGSheetService = "ggsheetaccount.json";
-    private readonly string AppName = "NTBL Taxi";
-    private readonly string SpreadSheetId = "1i0ZV-0ZBUF0j5QWW1ag3boWHjFWM6XJ3Zn-NKriGeFo";
+    private readonly string AppName = "TASK YOUTUBE MMO TVT";
+    private readonly string SpreadSheetId = "1eTktK8xSN8J1Gexk9qcTAv0QE_JENUkiNRblWVhkL0U";
 
     // For Sheet
-    private readonly string sheetTAI_KHOAN = "TAI_KHOAN";
+    private readonly string sheetUSERS = "dbUsers";
 
     public AuthService()
     {
@@ -42,7 +46,7 @@ public class AuthService : IAuthService
     private async Task<List<GGSUser>> GetsGGSUser()
     {
         var dts = new List<GGSUser>();
-        var range = $"{sheetTAI_KHOAN}!A2:J";
+        var range = $"{sheetUSERS}!A2:F";
         var values = await sheetsService.ltvGetSheetValuesAsync(SpreadSheetId, range);
         if (values == null || values.Count == 0)
         {
@@ -54,16 +58,12 @@ public class AuthService : IAuthService
 
             dts.Add(new GGSUser
             {
-                id = item.ltvGetValueString(0),
-                msnv = item.ltvGetValueString(1),
-                hoten_msnv = item.ltvGetValueString(2),
-                mat_khau = item.ltvGetValueString(3),
-                so_tai = item.ltvGetValueString(4),
-                khu_vuc = item.ltvGetValueString(5),
-                trangthai_lamviec = item.ltvGetValueString(6),
-                chon_ngayxem_phieuchecker_tx = item.ltvGetValueString(7),
-                email = item.ltvGetValueString(8),
-                loai_banglai = item.ltvGetValueString(9),
+                Id = item.ltvGetValueString(0),
+                UserName = item.ltvGetValueString(1),
+                FullName = item.ltvGetValueString(2),
+                Email = item.ltvGetValueString(3),
+                Password = item.ltvGetValueString(4),
+                HashPassword = item.ltvGetValueString(5),
             });
         }
 
@@ -71,10 +71,42 @@ public class AuthService : IAuthService
     }
 
     // Lọc lại danh sách theo mã msnv 
-    public async Task<GGSUser> GetGGSUser(string msnv)
+    public async Task<GGSUser> GetGGSUser(string _id)
     {
         var dts = await GetsGGSUser() ?? new List<GGSUser>();
-        return dts.FirstOrDefault(e => e.msnv.Equals(msnv, StringComparison.OrdinalIgnoreCase)) ?? new GGSUser();
+        return dts.FirstOrDefault(e => e.Id.Equals(_id, StringComparison.OrdinalIgnoreCase)) ?? new GGSUser();
+    }
+    #endregion
+
+
+    #region Cập nhật lại token trên sheet sau khi đăng nhập thành công
+    public async Task<bool> UpdateTokenUser(string _token)
+    {
+        try
+        {
+            var dts = new List<GGSUser>();
+            var range = $"{sheetUSERS}!F2";
+
+            // Tạo ValueRange (1 hàng, 1 cột)
+            var valueRange = new ValueRange
+            {
+                Values = new List<IList<object>>
+                {
+                    new List<object> { _token }  // tương ứng ô F2
+                }
+            };
+
+            if (!string.IsNullOrEmpty(_token))
+            {
+                await sheetsService.ltvUpdateSheetValuesAsync(valueRange, SpreadSheetId, range);
+            }
+            return true;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+
     }
     #endregion
 
@@ -84,15 +116,14 @@ public class AuthService : IAuthService
         var listUsers = await GetsGGSUser() ?? new List<GGSUser>();
 
         var user = listUsers.FirstOrDefault(u =>
-            u.msnv.Equals(model.Username, StringComparison.OrdinalIgnoreCase));
+            u.Email.Equals(model.Email, StringComparison.OrdinalIgnoreCase));
 
-        if (user == null || user.mat_khau != model.Password)
+        if (user == null || user.Password != model.Password)
         {
             throw new Exception("Tên đăng nhập hoặc mật khẩu không đúng.");
         }
 
         return user;
     }
-
     #endregion
 }

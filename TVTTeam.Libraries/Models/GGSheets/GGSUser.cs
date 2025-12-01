@@ -2,16 +2,12 @@
 
 public class GGSUser
 {
-    public string id { get; set; } = string.Empty;
-    public string msnv { get; set; } = string.Empty;
-    public string hoten_msnv { get; set; } = string.Empty;
-    public string mat_khau { get; set; } = string.Empty;
-    public string so_tai { get; set; } = string.Empty;
-    public string khu_vuc { get; set; } = string.Empty;
-    public string trangthai_lamviec { get; set; } = string.Empty;
-    public string chon_ngayxem_phieuchecker_tx { get; set; } = string.Empty;
-    public string email { get; set; } = string.Empty;
-    public string loai_banglai { get; set; } = string.Empty;
+    public string Id { get; set; } = Guid.NewGuid().ToString();
+    public string UserName { get; set; } = string.Empty;
+    public string FullName   { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+    public string HashPassword { get; set; } = string.Empty;
 }
 
 

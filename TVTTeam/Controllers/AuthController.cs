@@ -36,6 +36,8 @@ public class AuthController : ControllerBase
 
             var token = await this.CreateToken(user);
 
+            await this.context.UpdateTokenUser(token);
+
             return Ok(token);
         }
         catch (Exception ex)
@@ -53,15 +55,14 @@ public class AuthController : ControllerBase
             //Thông tin User đưa vào Token
             var listClaims = new List<Claim>
                         {
-                            new Claim("No.", user.so_tai),
-                            new Claim("username", user.msnv),
-                            new Claim("area", user.khu_vuc),
-                            new Claim("name", user.hoten_msnv),
-                            new Claim(JwtRegisteredClaimNames.Jti, user.id)
+                            new Claim("Id", user.Id),
+                            new Claim("FullName", user.FullName),
+                            new Claim("Email", user.Email),
+                            new Claim(JwtRegisteredClaimNames.Jti, user.UserName)
                         };
 
-            //Khóa bí mật
-            var autKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JWT:Secret"]
+    //Khóa bí mật
+    var autKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JWT:Secret"]
                 ?? throw new InvalidOperationException("Can't found [Secret Key] in appsettings.json !")));
 
             //Tạo chữ ký với khóa bí mật

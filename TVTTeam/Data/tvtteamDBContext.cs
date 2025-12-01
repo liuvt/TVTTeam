@@ -41,12 +41,10 @@ public partial class tvtteamDBContext : IdentityDbContext<AppUser>
 
 /* 
  * ///Publish project: 
-dotnet publish -c Release --output ./Publish TaxiNT.csproj
-dotnet publish -c Release --output ./Monsterasp TaxiNT.csproj
-dotnet publish -c Release --output ./Hosting TaxiNT.csproj
+dotnet publish -c Release --output ./Publish TVTTeam.csproj
 
  * ///Tailwind project: 
-npx @tailwindcss/cli -i ./TaxiNT/TailwindImport/input.css -o ./TaxiNT/wwwroot/css/tailwindcss.css --watch 
+npx @tailwindcss/cli -i ./TVTTeam/TailwindImport/input.css -o ./TVTTeam/wwwroot/css/tailwindcss.css --watch 
 */
 
 

@@ -1,10 +1,11 @@
-﻿namespace TVTTeam.Libraries.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace TVTTeam.Libraries.Entities;
 
 public class GGSUserTokenClaimDto
 {
-    public string No { get; set; } = string.Empty;
-    public string Username { get; set; } = string.Empty;
-    public string Area { get; set; } = string.Empty;
-    public string Name { get; set; } = string.Empty;
+    public string Id { get; set; } = string.Empty;
+    public string FullName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty; //tvtteam2025@gmail.com
     public string JwtRegisteredClaimNames { get; set; } = string.Empty;
 }

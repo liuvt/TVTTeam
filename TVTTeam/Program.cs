@@ -103,6 +103,9 @@ builder.Services.AddAuthorization();
 //For SQL Server
 builder.Services.AddScoped<IAdBannerService, AdBannerService>();
 
+//For Google Sheets
+builder.Services.AddScoped<IAuthService, AuthService>();
+
 #endregion
 
 #region Font-end Register services
