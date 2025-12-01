@@ -9,9 +9,9 @@ public class ViolationService : IViolationService
     private readonly HttpClient httpClient;
 
     //Constructor
-    public ViolationService(HttpClient _httpClient)
+    public ViolationService(IHttpClientFactory httpClientFactory)
     {
-        this.httpClient = _httpClient;
+        this.httpClient = httpClientFactory.CreateClient("n8n");
     }
 
     public async Task<List<Violation>> Gets(string licensePlate)

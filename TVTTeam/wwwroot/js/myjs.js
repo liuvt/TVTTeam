@@ -1,5 +1,4 @@
-﻿window.initAdCarousel = function () {
-    // Cho phép nhiều carousel sau này: dùng data-ad-carousel
+﻿function initAdCarousel() {
     const carousels = document.querySelectorAll('[data-ad-carousel="true"]');
     if (!carousels.length) return;
 
@@ -16,15 +15,26 @@
         const interval = parseInt(root.getAttribute('data-interval')) || 3000;
         let timer = null;
 
+        function getSlideWidth() {
+            // chiều rộng khung hiển thị
+            return root.clientWidth || items[0].clientWidth || 0;
+        }
+
         function setActive(newIndex) {
-            // vòng lặp vô hạn
-            index = (newIndex + items.length) % items.length;
+            if (items.length === 1) {
+                // chỉ 1 banner thì khỏi chạy
+                index = 0;
+            } else {
+                index = (newIndex + items.length) % items.length;
+            }
 
-            // mỗi slide chiếm 100% width → translateX theo % slide
-            const offset = -index * 100;
-            track.style.transform = `translateX(${offset}%)`;
+            const width = getSlideWidth();
+            const offset = -index * width;
 
-            // cập nhật dot
+            console.log('[Carousel]', { index, width, offset });
+
+            track.style.transform = `translateX(${offset}px)`;
+
             dots.forEach((dot, i) => {
                 if (i === index) {
                     dot.classList.add('scale-125', 'bg-pink-500');
@@ -38,7 +48,7 @@
 
         function startAuto() {
             stopAuto();
-            if (items.length <= 1) return; // 1 ảnh thì khỏi auto
+            if (items.length <= 1) return;
             timer = setInterval(() => {
                 setActive(index + 1);
             }, interval);
@@ -51,22 +61,20 @@
             }
         }
 
-        // Nút prev / next
         if (prevBtn) {
             prevBtn.addEventListener('click', () => {
                 setActive(index - 1);
-                startAuto(); // reset timer
+                startAuto();
             });
         }
 
         if (nextBtn) {
             nextBtn.addEventListener('click', () => {
                 setActive(index + 1);
-                startAuto(); // reset timer
+                startAuto();
             });
         }
 
-        // Click dot
         dots.forEach((dot, i) => {
             dot.addEventListener('click', () => {
                 setActive(i);
@@ -74,7 +82,6 @@
             });
         });
 
-        // Hover thì dừng, rời chuột thì chạy lại (desktop)
         root.addEventListener('mouseenter', stopAuto);
         root.addEventListener('mouseleave', startAuto);
 
@@ -82,4 +89,11 @@
         setActive(0);
         startAuto();
     });
-};
+}
+
+// TỰ ĐỘNG CHẠY KHI TRANG LOAD XONG
+window.addEventListener('load', () => {
+    if (typeof initAdCarousel === 'function') {
+        initAdCarousel();
+    }
+});

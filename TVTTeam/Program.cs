@@ -31,6 +31,7 @@ builder.Services.AddRazorComponents()
 // API: Add controllers
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
+
 // API: call HTTP client Hub để lấy dữ liệu API từ bên ngoài
 builder.Services.AddHttpClient();
 
@@ -43,9 +44,9 @@ builder.Services.AddIdentity<AppUser, IdentityRole>()
 builder.Services.AddDbContext<tvtteamDBContext>(opt =>
 {
     opt.UseSqlServer(builder.Configuration["ConnectionStrings:Vps"] ?? throw new InvalidOperationException("Can't found [Secret Key] in appsettings.json !"));
-    //opt.UseSqlServer(builder.Configuration["ConnectionStrings:Hosting"] ?? throw new InvalidOperationException("Can't found [Secret Key] in appsettings.json !"));
     //opt.UseSqlServer(builder.Configuration["ConnectionStrings:Default"] ?? throw new InvalidOperationException("Can't found [Secret Key] in appsettings.json !"));
 });
+
 // UI: Get httpClient API default
 builder.Services.AddScoped(
     defaultClient => new HttpClient
@@ -53,6 +54,13 @@ builder.Services.AddScoped(
         //BaseAddress = new Uri(builder.Configuration["API:Default"] ?? throw new InvalidOperationException("Can't found [Secret Key] in appsettings.json !"))
         BaseAddress = new Uri(builder.Configuration["API:FontEnd"] ?? throw new InvalidOperationException("Can't found [Secret Key] in appsettings.json !"))
     });
+
+builder.Services.AddHttpClient("n8n", client =>
+{
+    client.BaseAddress = new Uri(
+        builder.Configuration["API:BackEnd"]
+        ?? throw new InvalidOperationException("Missing API:BackEnd"));
+});
 
 // API: Add Jwt, Gooogle Authentication
 builder.Services.AddAuthentication(options =>
