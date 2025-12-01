@@ -31,4 +31,8 @@
 		<PackageReference Include="System.Security.Cryptography.Primitives" Version="4.3.0" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="wwwroot\css\" />
+	</ItemGroup>
+
 </Project>

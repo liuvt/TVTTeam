@@ -14,36 +14,6 @@ public class ViolationService : IViolationService
         this.httpClient = _httpClient;
     }
 
-    public async Task<Violation> Get(string licensePlate)
-    {
-        try
-        {
-
-            var response = await httpClient.GetAsync($"webhook/tracuuphatnguoi?bienso={licensePlate}");
-
-            if (response.IsSuccessStatusCode)
-            {
-                if (response.StatusCode == HttpStatusCode.NoContent)
-                    return new Violation();
-
-                var result = await response.Content.ReadFromJsonAsync<Violation>();
-
-                if (result == null)
-                    return new Violation();
-
-                return result;
-            }
-
-            var error = await response.Content.ReadAsStringAsync();
-            throw new HttpRequestException($"API Error: {error}");
-        }
-        catch (Exception ex)
-        {
-            // Có thể log ex ở đây
-            throw new HttpRequestException($"Lỗi không load được data tư server --{ex}");
-
-        }
-    }
     public async Task<List<Violation>> Gets(string licensePlate)
     {
         try

@@ -1,221 +1,170 @@
 ﻿@page "/about"
+<main class="min-h-screen bg-slate-50 pt-16 pb-8">
+    <div class="mx-auto w-full max-w-5xl px-4 md:px-6 lg:px-8">
 
-<div class="container mb-4 mt-3">
-    <!-- Title + subtitle -->
-    <div class="row mb-3">
-        <div class="col-12">
-            <h6 class="text-uppercase text-primary fw-semibold mb-1">
+        <!-- Title + subtitle -->
+        <section class="mb-6">
+            <p class="mb-1 text-xs font-semibold uppercase tracking-wide text-pink-600">
                 Tiện Ích Tài Xế
-            </h6>
-            <p class="text-muted about-text mb-0">
-                Website hỗ trợ tài xế tra cứu phạt nguội nhanh chóng, chính xác và dễ sử dụng.
-                Dự án được phát triển và vận hành bởi TVT Team, với mục tiêu giúp tài xế chủ động nắm thông tin vi phạm.
             </p>
-        </div>
-    </div>
+            <p class="text-sm leading-relaxed text-slate-600">
+                Website hỗ trợ tài xế tra cứu phạt nguội nhanh chóng, chính xác và dễ sử dụng.
+                Dự án được phát triển và vận hành bởi <span class="font-semibold text-slate-800">TVT Team</span>,
+                với mục tiêu giúp tài xế chủ động nắm thông tin vi phạm.
+            </p>
+        </section>
 
-    <!-- Mission & Vision -->
-    <div class="row g-3 mb-3">
-        <div class="col-md-6">
-            <div class="rounded-3 h-100 border bg-white p-3">
-                <div class="about-section-title mb-1">
-                    ⭐ Mục tiêu
+        <!-- Mission & Vision -->
+        <section class="mb-6">
+            <div class="grid gap-3 md:grid-cols-2">
+                <div class="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        ⭐ Mục tiêu
+                    </div>
+                    <p class="text-sm leading-relaxed text-slate-600">
+                        Mang đến cho tài xế một công cụ tra cứu phạt nguội đơn giản, rõ ràng và đáng tin cậy,
+                        giúp tiết kiệm thời gian, hạn chế rủi ro khi lưu thông và chủ động xử lý các vi phạm còn tồn đọng.
+                    </p>
                 </div>
-                <p class="about-text mb-0">
-                    Mang đến cho tài xế một công cụ tra cứu phạt nguội đơn giản, rõ ràng và đáng tin cậy,
-                    giúp tiết kiệm thời gian, hạn chế rủi ro khi lưu thông và chủ động xử lý các vi phạm còn tồn đọng.
-                </p>
-            </div>
-        </div>
 
-        <div class="col-md-6">
-            <div class="rounded-3 h-100 border bg-white p-3">
-                <div class="about-section-title mb-1">
-                    🌍 Định hướng
+                <div class="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        🌍 Định hướng
+                    </div>
+                    <p class="text-sm leading-relaxed text-slate-600">
+                        Xây dựng một trang web thân thiện với tài xế, tối ưu cho điện thoại,
+                        luôn cập nhật dữ liệu phạt nguội từ nguồn đáng tin cậy, trở thành địa chỉ quen thuộc
+                        mỗi khi cần kiểm tra tình trạng vi phạm của xe.
+                    </p>
                 </div>
-                <p class="about-text mb-0">
-                    Xây dựng một trang web thân thiện với tài xế, tối ưu cho điện thoại,
-                    luôn cập nhật dữ liệu phạt nguội từ nguồn đáng tin cậy, trở thành địa chỉ quen thuộc
-                    mỗi khi cần kiểm tra tình trạng vi phạm của xe.
-                </p>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- Tính năng chính -->
-    <div class="row mb-2">
-        <div class="col-12">
-            <div class="about-block-title mb-1">
+        <!-- Tính năng chính -->
+        <section class="mb-3">
+            <div class="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700">
                 Tính năng chính
             </div>
-        </div>
-    </div>
 
-    <div class="row g-3 mb-3">
-        <div class="col-md-6 col-lg-3">
-            <div class="rounded-3 h-100 border bg-white p-3">
-                <div class="about-section-title mb-1">
-                    Tra cứu phạt nguội
+            <div class="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
+                <div class="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        Tra cứu phạt nguội
+                    </div>
+                    <ul class="list-disc space-y-1 pl-4 text-sm leading-relaxed text-slate-600">
+                        <li>Nhập biển số xe để kiểm tra nhanh tình trạng phạt nguội</li>
+                        <li>Hỗ trợ tài xế taxi, xe công nghệ, xe cá nhân</li>
+                        <li>Hiển thị danh sách các lần vi phạm (nếu có)</li>
+                    </ul>
                 </div>
-                <ul class="about-list mb-0">
-                    <li>Nhập biển số xe để kiểm tra nhanh tình trạng phạt nguội</li>
-                    <li>Hỗ trợ tài xế taxi, xe công nghệ, xe cá nhân</li>
-                    <li>Hiển thị danh sách các lần vi phạm (nếu có)</li>
-                </ul>
-            </div>
-        </div>
 
-        <div class="col-md-6 col-lg-3">
-            <div class="rounded-3 h-100 border bg-white p-3">
-                <div class="about-section-title mb-1">
-                    Thông tin chi tiết
+                <div class="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        Thông tin chi tiết
+                    </div>
+                    <ul class="list-disc space-y-1 pl-4 text-sm leading-relaxed text-slate-600">
+                        <li>Thời gian, địa điểm, lỗi vi phạm</li>
+                        <li>Số quyết định, đơn vị xử lý</li>
+                        <li>Trạng thái: đã xử lý / chưa xử lý</li>
+                    </ul>
                 </div>
-                <ul class="about-list mb-0">
-                    <li>Thời gian, địa điểm, lỗi vi phạm</li>
-                    <li>Số quyết định, đơn vị xử lý</li>
-                    <li>Trạng thái: đã xử lý / chưa xử lý</li>
-                </ul>
-            </div>
-        </div>
 
-        <div class="col-md-6 col-lg-3">
-            <div class="rounded-3 h-100 border bg-white p-3">
-                <div class="about-section-title mb-1">
-                    Giao diện cho tài xế
+                <div class="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        Giao diện cho tài xế
+                    </div>
+                    <ul class="list-disc space-y-1 pl-4 text-sm leading-relaxed text-slate-600">
+                        <li>Tối ưu cho màn hình điện thoại</li>
+                        <li>Bố cục đơn giản, dễ thao tác khi đang bận rộn chạy xe</li>
+                        <li>Ngôn ngữ, thuật ngữ gần gũi với tài xế</li>
+                    </ul>
                 </div>
-                <ul class="about-list mb-0">
-                    <li>Tối ưu cho màn hình điện thoại</li>
-                    <li>Bố cục đơn giản, dễ thao tác khi đang bận rộn chạy xe</li>
-                    <li>Ngôn ngữ, thuật ngữ gần gũi với tài xế</li>
-                </ul>
-            </div>
-        </div>
 
-        <div class="col-md-6 col-lg-3">
-            <div class="rounded-3 h-100 border bg-white p-3">
-                <div class="about-section-title mb-1">
-                    Hỗ trợ &amp; cập nhật
+                <div class="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        Hỗ trợ &amp; cập nhật
+                    </div>
+                    <ul class="list-disc space-y-1 pl-4 text-sm leading-relaxed text-slate-600">
+                        <li>Cập nhật dữ liệu phạt nguội định kỳ</li>
+                        <li>Ưu tiên độ chính xác và minh bạch thông tin</li>
+                        <li>Kênh liên hệ khi tài xế cần giải đáp thêm</li>
+                    </ul>
                 </div>
-                <ul class="about-list mb-0">
-                    <li>Cập nhật dữ liệu phạt nguội định kỳ</li>
-                    <li>Ưu tiên độ chính xác và minh bạch thông tin</li>
-                    <li>Kênh liên hệ khi tài xế cần giải đáp thêm</li>
-                </ul>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- Cách vận hành -->
-    <div class="row mb-2">
-        <div class="col-12">
-            <div class="about-block-title mb-1">
+        <!-- Cách vận hành -->
+        <section class="mb-3">
+            <div class="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700">
                 Cách vận hành
             </div>
-        </div>
-    </div>
 
-    <div class="row g-3 mb-3">
-        <div class="col-md-4">
-            <div class="rounded-3 h-100 border bg-white p-3">
-                <div class="about-section-title mb-1">
-                    🔍 Nhanh chóng
+            <div class="grid gap-3 md:grid-cols-3">
+                <div class="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        🔍 Nhanh chóng
+                    </div>
+                    <p class="text-sm leading-relaxed text-slate-600">
+                        Tài xế chỉ cần nhập biển số, hệ thống xử lý và trả kết quả trong vài giây,
+                        phù hợp với nhu cầu cần kiểm tra gấp trước chuyến đi hoặc trước khi đăng kiểm.
+                    </p>
                 </div>
-                <p class="about-text mb-0">
-                    Tài xế chỉ cần nhập biển số, hệ thống xử lý và trả kết quả trong vài giây,
-                    phù hợp với nhu cầu cần kiểm tra gấp trước chuyến đi hoặc trước khi đăng kiểm.
-                </p>
-            </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="rounded-3 h-100 border bg-white p-3">
-                <div class="about-section-title mb-1">
-                    ✅ Rõ ràng
+                <div class="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        ✅ Rõ ràng
+                    </div>
+                    <p class="text-sm leading-relaxed text-slate-600">
+                        Thông tin được trình bày theo từng lần vi phạm,
+                        giúp tài xế dễ theo dõi và đối chiếu với thực tế khi làm việc với cơ quan chức năng.
+                    </p>
                 </div>
-                <p class="about-text mb-0">
-                    Thông tin được trình bày theo từng lần vi phạm,
-                    giúp tài xế dễ theo dõi và đối chiếu với thực tế khi làm việc với cơ quan chức năng.
-                </p>
-            </div>
-        </div>
 
-        <div class="col-md-4">
-            <div class="rounded-3 h-100 border bg-white p-3">
-                <div class="about-section-title mb-1">
-                    📱 Thân thiện
+                <div class="h-full rounded-2xl border border-slate-100 bg-white p-4 shadow-sm">
+                    <div class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                        📱 Thân thiện
+                    </div>
+                    <p class="text-sm leading-relaxed text-slate-600">
+                        Giao diện nhẹ, tập trung vào chức năng tra cứu phạt nguội,
+                        không quảng cáo rối mắt, để tài xế thao tác nhanh và an toàn.
+                    </p>
                 </div>
-                <p class="about-text mb-0">
-                    Giao diện nhẹ, tập trung vào chức năng tra cứu phạt nguội,
-                    không quảng cáo rối mắt, để tài xế thao tác nhanh và an toàn.
-                </p>
             </div>
-        </div>
-    </div>
+        </section>
 
-    <!-- Giới thiệu ngắn về dự án -->
-    <div class="row mb-2">
-        <div class="col-12">
-            <div class="about-block-title mb-1">
+        <!-- Về dự án -->
+        <section class="mb-4">
+            <div class="mb-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-700">
                 Về dự án
             </div>
-        </div>
-    </div>
 
-    <div class="row mb-4">
-        <div class="col-lg-8">
-            <p class="about-text mb-0">
-                Tiện Ích Tài Xế là một dự án do TVT Team phát triển,
-                tập trung duy nhất vào việc hỗ trợ cộng đồng tài xế tra cứu phạt nguội
-                một cách chủ động, minh bạch và dễ tiếp cận trên nền tảng web.
-            </p>
-        </div>
-    </div>
+            <div class="max-w-3xl">
+                <p class="text-sm leading-relaxed text-slate-600">
+                    <span class="font-semibold text-slate-800">Tiện Ích Tài Xế</span> là một dự án do
+                    <span class="font-semibold text-slate-800">TVT Team</span> phát triển,
+                    tập trung duy nhất vào việc hỗ trợ cộng đồng tài xế tra cứu phạt nguội
+                    một cách chủ động, minh bạch và dễ tiếp cận trên nền tảng web.
+                </p>
+            </div>
+        </section>
 
-    <!-- CTA -->
-    <div class="row">
-        <div class="col-lg-8">
-            <div class="rounded-3 bg-light border p-3">
-                <div class="about-section-title mb-1">
+        <!-- CTA -->
+        <section>
+            <div class="max-w-3xl rounded-2xl border border-slate-100 bg-slate-50/80 p-4">
+                <div class="mb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-600">
                     Góp ý &amp; liên hệ
                 </div>
-                <p class="about-text mb-2">
-                    Nếu bạn là tài xế và có góp ý để Tiện Ích Tài Xế tra cứu phạt nguội hoạt động tốt hơn,
-                    bạn có thể gửi phản hồi hoặc liên hệ với đội ngũ phát triển để chúng tôi tiếp tục cải thiện.
+                <p class="mb-3 text-sm leading-relaxed text-slate-600">
+                    Nếu bạn là tài xế và có góp ý để <span class="font-semibold text-slate-800">Tiện Ích Tài Xế</span>
+                    tra cứu phạt nguội hoạt động tốt hơn, bạn có thể gửi phản hồi hoặc liên hệ với đội ngũ phát triển
+                    để chúng tôi tiếp tục cải thiện.
                 </p>
-                <a href="mailto:contact@tvtteam.com" class="btn btn-sm btn-primary">
+                <a href="mailto:contact@tvtteam.com"
+                   class="inline-flex items-center rounded-lg bg-pink-500 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-pink-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 focus-visible:ring-offset-1">
                     Gửi góp ý cho Tiện Ích Tài Xế
                 </a>
             </div>
-        </div>
+        </section>
+
     </div>
-</div>
-
-@* Style nhỏ để đồng bộ text với layout chung *@
-<style>
-    .about-text {
-        font-size: 0.8rem; /* gần với .nav-tab 0.7rem của bạn */
-        line-height: 1.4;
-    }
-
-    .about-section-title {
-        font-size: 0.78rem;
-        text-transform: uppercase;
-        letter-spacing: 0.03em;
-        font-weight: 600;
-        color: #555;
-    }
-
-    .about-block-title {
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        font-weight: 600;
-        color: #333;
-    }
-
-    .about-list {
-        padding-left: 1.1rem;
-        margin-bottom: 0;
-        font-size: 0.8rem;
-    }
-</style>
+</main>
