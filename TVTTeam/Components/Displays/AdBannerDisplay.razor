@@ -6,7 +6,7 @@
     <section class="mb-4">
         <div class="relative w-full overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-sm"
              data-tvt-carousel
-             data-interval="@Interval">
+             data-interval="2000">
 
             <!-- Track -->
             <div class="flex transition-transform duration-500 ease-out"
@@ -19,7 +19,7 @@
                            rel="noopener"
                            class="block">
                             <img src="@ad.ImageUrl"
-                                 class="block w-full h-32 md:h-40 object-fill"
+                                 class="block h-32 w-full object-fill md:h-40"
                                  alt="@ad.Title" />
                         </a>
                     </div>
@@ -30,14 +30,14 @@
             {
                 <!-- Nút trái/phải -->
                 <button type="button"
-                        class="absolute left-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/80 shadow text-slate-700 hover:bg-white"
+                        class="absolute top-1/2 left-2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white"
                         data-tvt-carousel-prev>
                     <span class="sr-only">Trước</span>
                     <span class="inline-block text-xs font-bold">&lt;</span>
                 </button>
 
                 <button type="button"
-                        class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/80 shadow text-slate-700 hover:bg-white"
+                        class="absolute top-1/2 right-2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/80 text-slate-700 shadow hover:bg-white"
                         data-tvt-carousel-next>
                     <span class="sr-only">Sau</span>
                     <span class="inline-block text-xs font-bold">&gt;</span>
@@ -64,20 +64,4 @@
 @code {
     [Parameter]
     public List<AdBanner> AdBanners { get; set; } = new();
-
-    // Cho phép chỉnh interval từ ngoài (ms)
-    [Parameter]
-    public int Interval { get; set; } = 2000;
-
-    private bool _jsInitialized;
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender && !_jsInitialized && AdBanners is { Count: > 0 })
-        {
-            _jsInitialized = true;
-            // TVTCarousel.initAll được định nghĩa trong site.js
-            await JS.InvokeVoidAsync("TVTCarousel.initAll");
-        }
-    }
 }
