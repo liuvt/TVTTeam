@@ -17,6 +17,7 @@ public partial class tvtteamDBContext : IdentityDbContext<AppUser>
 
     //Call Model to create table in database
     public virtual DbSet<AdBanner> AdBanners { get; set; } = null!;
+    public virtual DbSet<Blog> Blogs { get; set; } = null!;
 
     //Config to connection sql server
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
