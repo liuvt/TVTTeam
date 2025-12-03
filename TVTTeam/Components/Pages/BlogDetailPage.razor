@@ -1,4 +1,5 @@
 ﻿@page "/blogs/{Slug}"
+@inject NavigationManager NavManager
 
 @if (blog is not null && !string.IsNullOrWhiteSpace(blog.Title))
 {
@@ -78,24 +79,25 @@
             <!-- Share section -->
             <div class="mt-10 flex items-center gap-4 border-t pt-6">
                 <span class="text-sm font-medium text-gray-600">Chia sẻ:</span>
-                <button class="rounded-full p-2 transition hover:bg-gray-100">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="currentColor"
-                         viewBox="0 0 24 24">
-                        <path d="M22 12a10 10 0..." />
+                <!-- Facebook -->
+                <a href="@($"https://www.facebook.com/sharer/sharer.php?u={NavManager.Uri}")"
+                   target="_blank" rel="noopener"
+                   class="rounded-full p-2 transition hover:bg-gray-100">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         class="h-5 w-5 text-blue-600" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M22 12.07C22 6.48 17.52 2 11.93 2S1.86 6.48 1.86 12.07c0 5.04 3.69 9.22 8.52 9.93v-7.03H8.24v-2.9h2.14V9.41c0-2.12 1.26-3.29 3.18-3.29.92 0 1.89.16 1.89.16v2.08h-1.07c-1.05 0-1.38.65-1.38 1.32v1.58h2.35l-.38 2.9h-1.97V22c4.83-.71 8.52-4.89 8.52-9.93z" />
                     </svg>
-                </button>
-                <button class="rounded-full p-2 transition hover:bg-gray-100">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-sky-500" fill="currentColor"
-                         viewBox="0 0 24 24">
-                        <path d="M24 4.56c-.9.4..." />
+                </a>
+
+                <!-- Twitter / X -->
+                <a href="@($"https://twitter.com/intent/tweet?url={NavManager.Uri}&text={Uri.EscapeDataString(blog?.Title ?? "Tin tức | Tiện Ích Tài Xế")}")"
+                   target="_blank" rel="noopener"
+                   class="rounded-full p-2 transition hover:bg-gray-100">
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                         class="h-5 w-5 text-sky-500" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M4 3h4.09l4.02 5.62L15.9 3H20l-6.15 8.37L20.5 21h-4.09l-4.26-5.94L8.1 21H4l6.31-8.65L4 3z" />
                     </svg>
-                </button>
-                <button class="rounded-full p-2 transition hover:bg-gray-100">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-700" fill="currentColor"
-                         viewBox="0 0 24 24">
-                        <path d="M8 19h8V5H8z" />
-                    </svg>
-                </button>
+                </a>
             </div>
 
             <!-- Related -->
