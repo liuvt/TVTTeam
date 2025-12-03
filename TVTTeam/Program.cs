@@ -110,7 +110,7 @@ builder.Services.AddSwaggerGen(
 builder.Services.AddAuthorization();
 //For SQL Server
 builder.Services.AddScoped<IAdBannerService, AdBannerService>();
-builder.Services.AddScoped<IBlogServer, BlogServer>();
+builder.Services.AddScoped<IBlogService, BlogService>();
 
 
 //For Google Sheets

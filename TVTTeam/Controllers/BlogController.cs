@@ -9,9 +9,9 @@ namespace TVTTeam.Controllers
     [Route("api/[controller]")]
     public class BlogController : ControllerBase
     {
-        private readonly IBlogServer _blogService;
+        private readonly IBlogService _blogService;
 
-        public BlogController(IBlogServer blogService)
+        public BlogController(IBlogService blogService)
         {
             _blogService = blogService;
         }

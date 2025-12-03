@@ -2,7 +2,7 @@
 
 namespace TVTTeam.Services.Interfaces
 {
-    public interface IBlogServer
+    public interface IBlogService
     {
         Task<IEnumerable<Blog>> GetAllAsync();
         Task<Blog?> GetByIdAsync(int id);

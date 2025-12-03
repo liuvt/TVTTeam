@@ -45,7 +45,7 @@ public partial class tvtteamDBContext : IdentityDbContext<AppUser>
 dotnet publish -c Release --output ./Publish TVTTeam.csproj
 
  * ///Tailwind project: 
-npx @tailwindcss/cli -i ./TVTTeam/TailwindImport/input.css -o ./TVTTeam/wwwroot/css/tailwindcss.css --watch 
+npx @tailwindcss/cli -i ./TVTTeam/TailwindImport/input.css -o ./TVTTeam/wwwroot/imgs/css/tailwindcss.css --watch 
 */
 
 

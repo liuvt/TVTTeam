@@ -5,11 +5,11 @@ using TVTTeam.Services.Interfaces;
 
 namespace TVTTeam.Services
 {
-    public class BlogServer : IBlogServer
+    public class BlogService : IBlogService
     {
         #region SQL Controctor
         private readonly tvtteamDBContext _context;
-        public BlogServer(tvtteamDBContext context)
+        public BlogService(tvtteamDBContext context)
         {
             this._context = context;
         }
