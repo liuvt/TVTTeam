@@ -1,6 +1,7 @@
 ﻿@page "/"
 @rendermode @(new InteractiveServerRenderMode(prerender: true))
 @inject IAdBannerService AdBannerService
+@inject IJSRuntime JS
 
 <SeoHeaderDisplay Title="Tra cứu phạt nguội ô tô toàn quốc theo biển số | Tiện Ích Tài Xế"
                   Description="Tiện Ích Tài Xế giúp tài xế tra cứu phạt nguội ô tô toàn quốc theo biển số, lấy dữ liệu từ Cục CSGT. Xem nhanh thời gian, địa điểm, lỗi vi phạm và trạng thái xử lý, tối ưu cho tài xế taxi, xe công nghệ và xe cá nhân trên điện thoại."
