@@ -5,7 +5,7 @@
 {
     <SeoHeaderDisplay Title="@($"Tin tức | {blog?.Title}")"
                       Description="@($"Tin tức | {blog?.Title}. {blog?.Summary}")"
-                      Image="imgs/banner.png"
+                      Image="@blog?.CoverImageUrl"
                       NoRobots="false"
                       NoAds="false" />
 }
