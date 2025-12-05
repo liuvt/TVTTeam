@@ -1,1 +1,17 @@
 ﻿@import "tailwindcss";
+
+@layer base {
+    /* H1 fix lỗi tab */
+    h1 {
+        cursor: default; /* chuột không còn dạng link */
+    }
+
+        h1:focus {
+            outline: none !important;
+            box-shadow: none !important;
+        }
+    /* Safari cần -webkit-overflow-scrolling để không bị “ngắt trượt”. */
+    [data-tvt-carousel-track] {
+        -webkit-overflow-scrolling: touch;
+    }
+}

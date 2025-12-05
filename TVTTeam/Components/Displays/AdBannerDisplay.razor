@@ -1,5 +1,4 @@
-﻿@rendermode @(new InteractiveServerRenderMode(prerender: true))
-@inject IJSRuntime JS
+﻿@inject IJSRuntime JS
 
 @if (AdBanners is { Count: > 0 })
 {
@@ -12,21 +11,18 @@
                  data-tvt-carousel-track>
                 @foreach (var ad in AdBanners)
                 {
-                    <div class="min-w-full flex-shrink-0" data-tvt-carousel-item>
+                    <div class="w-full flex-none" data-tvt-carousel-item>
                         <a href="@ad.LinkUrl"
                            target="@ad.Target"
                            rel="noopener"
                            class="block">
                             <img src="@ad.ImageUrl"
-                                 class="block h-32 w-full object-cover md:h-40"
+                                 class="block h-32 w-full object-fill md:h-40"
                                  alt="@ad.Title" />
                         </a>
                     </div>
                 }
             </div>
-
-            @* nút + dots giữ nguyên *@
-
 
             @if (AdBanners.Count > 1)
             {
@@ -68,11 +64,17 @@
     [Parameter]
     public List<AdBanner> AdBanners { get; set; } = new();
 
-    protected override async Task OnInitializedAsync()
+    private bool _carouselInitialized;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (AdBanners is { Count: > 0 })
-        {
-            await JS.InvokeVoidAsync("initTvtCarousel");
-        }
+        // Dùng cờ riêng để tránh gọi lặp lại khi component re-render
+        if (_carouselInitialized)
+            return;
+
+        _carouselInitialized = true;
+
+        // GỌI ĐÚNG TÊN HÀM: "initTvtCarousel" (không có "window.")
+        await JS.InvokeVoidAsync("initTvtCarousel");
     }
 }
