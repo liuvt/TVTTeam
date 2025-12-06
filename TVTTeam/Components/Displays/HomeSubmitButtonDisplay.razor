@@ -78,7 +78,6 @@
         <!-- NÚT TRA CỨU -->
         <button class="inline-flex w-full items-center justify-center rounded-xl bg-pink-500 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-pink-600 disabled:cursor-not-allowed disabled:opacity-60"
                 type="button"
-                onclick="openAd()"         
                 @onmousedown="SubmitForm"
                 disabled="@isLoading">
             @if (isLoading || !isInteractive)
@@ -196,6 +195,34 @@
             </section>
         }
     }
+
+    if (affiliateBanners != null || affiliateBanners?.Count < 0)
+    {
+        <!-- SLIDER ADS DÀNH CHO TÀI XẾ -->
+        <section class="mt-4 rounded-2xl border border-orange-100 bg-orange-50 px-4 py-3 text-xs text-orange-800 shadow-sm">
+            <p class="mb-1 text-sm font-semibold">
+                Đồng hành cùng <span class="text-pink-600">Tiện Ích Tài Xế</span> 🚗
+            </p>
+
+            <p class="mb-2">
+                Công cụ tra cứu phạt nguội được <b>Tiện Ích Tài Xế</b> xây dựng để anh em tài xế dùng
+                <b>miễn phí</b>, tra nhanh – gọn – rõ ràng.
+            </p>
+
+            <p class="mb-3">
+                Nếu thấy tiện ích này hữu ích, bạn có thể ủng hộ Tiện Ích Tài Xế bằng cách tham khảo một số sản phẩm giảm giá dành cho tài xế bên dưới.
+                Mua qua link gợi ý <b>không làm tăng giá</b> cho bạn, nhưng giúp chúng tôi có thêm chi phí duy trì server và phát triển thêm tiện ích mới.
+            </p>
+
+            <!-- SLIDER ADS DÀNH CHO TÀI XẾ -->
+            <AdBannerDisplay AdBanners="@affiliateBanners"
+                             @rendermode="new InteractiveServerRenderMode(prerender: true)" />
+
+            <p class="mt-2 text-[11px] text-orange-700/80">
+                *Một cú click ủng hộ nhỏ của bạn là động lực rất lớn để Tiện Ích Tài Xế tiếp tục phát triển cho cộng đồng anh em tài xế.
+            </p>
+        </section>
+    }
 }
 else if (!isLoading && string.IsNullOrEmpty(errorMessage) && !string.IsNullOrWhiteSpace(result) && (violations == null || violations.Count == 0))
 {
@@ -203,6 +230,7 @@ else if (!isLoading && string.IsNullOrEmpty(errorMessage) && !string.IsNullOrWhi
     <section class="mt-1 rounded-2xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs text-amber-700 shadow-sm">
         Không có dữ liệu vi phạm cho biển số: <b>@result</b>.
     </section>
+
 }
 else
 {
@@ -221,6 +249,8 @@ else
     [Inject]
     private IViolationService service { get; set; } = default!;
     public List<Violation> violations { get; set; } = new();
+    [Parameter]
+    public List<AdBanner> affiliateBanners { get; set; } = new();
 
     private bool isInteractive;
 
@@ -234,7 +264,7 @@ else
     }
     private async Task SubmitForm()
     {
-        
+
         // Không cho double-click khi đang loading
         if (isLoading) return;
 
@@ -248,7 +278,7 @@ else
             errorMessage = plateError;
             return;
         }
-        
+
         try
         {
             isLoading = true;
@@ -258,8 +288,6 @@ else
             // Tra cứu dữ liệu
             violations = await service.Gets(normalizedPlate) ?? new List<Violation>();
 
-            await Task.Delay(1000);
-            await JS.InvokeVoidAsync("showAd", "https://s.shopee.vn/1qUjoX3vLO");
         }
         catch (Exception ex)
         {
