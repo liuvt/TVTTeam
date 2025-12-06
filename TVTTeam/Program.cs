@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -168,6 +169,23 @@ builder.Services.Configure<CookiePolicyOptions>(options =>
 });
 
 var app = builder.Build();
+
+
+// Đọc X-Forwarded-Proto, X-Forwarded-Host từ Nginx
+/* var baseUrl = $"{Request.Scheme}://{Request.Host}";
+ * Nếu bạn chạy Kestrel sau Nginx / reverse proxy mà chưa cấu hình ForwardedHeaders, thì:
+    Bên ngoài user truy cập: https://tienichtaixe.io.vn
+    Nhưng bên trong ASP.NET Core: Request.Scheme vẫn là "http"
+    → Sitemap sẽ sinh link dạng: http://tienichtaixe.io.vn/...
+    → Tool SEO / Google Search Console sẽ báo “sitemap dùng http nhưng site dùng https”.
+    => VPS cần bổ sung thêm:
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-Host  $host;
+*/
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost
+});
 
 
 // Configure the HTTP request pipeline.

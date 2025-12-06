@@ -1,4 +1,6 @@
 ﻿@page "/blogs/{Slug}"
+@inject IBlogService BlogService
+@inject IAdBannerService AdBannerService
 @inject NavigationManager NavManager
 
 @if (blog is not null && !string.IsNullOrWhiteSpace(blog.Title))
@@ -7,7 +9,7 @@
                       Description="@($"Tin tức | {blog?.Title}. {blog?.Summary}")"
                       Image="@blog?.CoverImageUrl" />
 }
-<main class="min-h-screen bg-slate-50 pt-16 pb-6 md:pb-10">
+<main id="top" class="min-h-screen bg-slate-50 pt-16 pb-6 md:pb-10">
     <div class="mx-auto max-w-5xl px-4 py-10">
 
         @if (blog == null)
@@ -69,6 +71,11 @@
                      class="max-h-[500px] w-full object-cover" />
             </div>
 
+            <!-- CARD ADS BANNER -->
+            <div class="mx-auto w-full max-w-md space-y-4">
+                <AdBannerDisplay AdBanners="@datasAds" @rendermode="new InteractiveServerRenderMode(prerender: true)" />
+            </div>
+
             <!-- Content -->
             <article class="prose prose-lg max-w-none leading-relaxed text-gray-800">
                 @((MarkupString)blog.Content)
@@ -108,7 +115,7 @@
                         <div class="grid gap-6 sm:grid-cols-2">
                             @foreach (var post in RelatedPosts)
                             {
-                                <a href="/blogs/@post.Slug"
+                                <a href="/blogs/@post.Slug#top" data-enhance-nav="false"
                                    class="group block overflow-hidden rounded-xl shadow transition duration-200 hover:shadow-lg">
                                     <img src="@post.CoverImageUrl" alt="@post.Title"
                                          class="h-48 w-full object-cover transition-transform duration-300 group-hover:scale-105" />
@@ -132,7 +139,7 @@
                             @foreach (var post in PopularPosts)
                             {
                                 <li>
-                                    <a href="/blogs/@post.Slug#top"
+                                    <a href="/blogs/@post.Slug#top" data-enhance-nav="false"
                                        class="flex items-start space-x-3 transition hover:text-red-600">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="mt-1 h-5 w-5 text-red-500"
                                              fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -155,14 +162,15 @@
 </main>
 @code {
     [Parameter] public string Slug { get; set; } = string.Empty;
-    [Inject] IBlogService BlogService { get; set; } = default!;
     private Blog? blog { get; set; } = default!;
     private List<Blog> RelatedPosts = new();
     private List<Blog> PopularPosts = new();
+    private List<AdBanner> datasAds = new();
 
     protected override async Task OnInitializedAsync()
     {
         blog = await BlogService.GetBySlugAsync($"{Slug}");
+        datasAds = (await AdBannerService.GetAllAsync()).ToList();
 
         var db = await BlogService.GetAllAsync();
         RelatedPosts = db.ToList();
