@@ -1,20 +1,19 @@
-﻿window.openShopeeLazy = function (refName) {
-    const tab = window.open("about:blank", "_blank", "noopener,noreferrer");
-    window[refName] = tab;
-};
-
-window.finishShopee = function (refName, url) {
-    const tab = window[refName];
-    if (tab) tab.location.href = url;
-};
+﻿window.adWindow = null;
 
 window.openAd = function () {
-    const tab = window.open("about:blank", "_blank");
-    if (tab) {
-        tab.close(); // đóng liền lập tức → người dùng chưa kịp thấy
+    // Chỉ mở nếu chưa có hoặc đã bị đóng
+    if (!window.adWindow || window.adWindow.closed) {
+        // Mở tab trắng – lúc này đang ở trong sự kiện click, nên KHÔNG bị chặn
+        window.adWindow = window.open('about:blank', '_blank');
     }
 };
 
 window.showAd = function (url) {
-    window.open(url, "_blank");
+    // Nếu tab còn sống thì chỉ đổi location
+    if (window.adWindow && !window.adWindow.closed) {
+        window.adWindow.location.href = url;
+    } else {
+        // Phòng hờ – nếu vì lý do gì đó adWindow mất, mở luôn tab mới
+        window.open(url, '_blank');
+    }
 };

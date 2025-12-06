@@ -1,4 +1,5 @@
-﻿@inject IJSRuntime JS
+﻿@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inject IJSRuntime JS
 
 <section class="mb-4 rounded-2xl border border-slate-100 bg-white shadow-sm">
     <div class="p-4 md:p-5">
@@ -32,6 +33,7 @@
 
                 <input id="plateInput"
                        @bind="textValue"
+                       @bind:event="oninput"
                        class="w-full rounded-r-xl border-0 bg-transparent px-2 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-0 focus:outline-none"
                        autocomplete="off"
                        placeholder="Ví dụ: 83F00101" />
@@ -76,9 +78,10 @@
         <!-- NÚT TRA CỨU -->
         <button class="inline-flex w-full items-center justify-center rounded-xl bg-pink-500 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-pink-600 disabled:cursor-not-allowed disabled:opacity-60"
                 type="button"
-                @onclick="SubmitForm"
+                onclick="openAd()"         
+                @onmousedown="SubmitForm"
                 disabled="@isLoading">
-            @if (isLoading)
+            @if (isLoading || !isInteractive)
             {
                 <span class="mr-2 inline-flex h-4 w-4 animate-spin rounded-full border-[2px] border-white border-t-transparent"></span>
                 <span>Đang tra cứu...</span>
@@ -219,10 +222,21 @@ else
     private IViolationService service { get; set; } = default!;
     public List<Violation> violations { get; set; } = new();
 
+    private bool isInteractive;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            isInteractive = true;
+            StateHasChanged();
+        }
+    }
     private async Task SubmitForm()
     {
-        // 1️ Mở tab trắng ngay khi user bấm nút (không bị chặn popup)
-        await JS.InvokeVoidAsync("openAd");
+        
+        // Không cho double-click khi đang loading
+        if (isLoading) return;
 
         errorMessage = null;
         violations = new();
@@ -234,16 +248,16 @@ else
             errorMessage = plateError;
             return;
         }
-
+        
         try
         {
             isLoading = true;
             result = normalizedPlate;
+            StateHasChanged(); // cho chắc là UI cập nhật ngay
 
-            // 2️ Tra cứu dữ liệu
+            // Tra cứu dữ liệu
             violations = await service.Gets(normalizedPlate) ?? new List<Violation>();
 
-            // 3 giây sau đổi URL của tab đã mở
             await Task.Delay(1000);
             await JS.InvokeVoidAsync("showAd", "https://s.shopee.vn/1qUjoX3vLO");
         }
@@ -255,6 +269,7 @@ else
         finally
         {
             isLoading = false;
+            StateHasChanged();
         }
     }
 
