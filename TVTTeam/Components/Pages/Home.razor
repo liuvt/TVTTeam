@@ -27,9 +27,9 @@
                 <!-- BÊN TRÁI – CỐ ĐỊNH 448PX -->
                 <div class="mx-auto w-full max-w-md space-y-4">
                     <!-- CARD ADS BANNER -->
-                    <AdBannerDisplay AdBanners="@datasAds" @rendermode="new InteractiveServerRenderMode(prerender: true)" />
+                    <AdBannerDisplay AdBanners="@datasAdsHome" @rendermode="new InteractiveServerRenderMode(prerender: true)" />
                     <!-- CARD TRA CỨU CHÍNH -->
-                    <HomeSubmitButtonDisplay affiliateBanners="@datasAds" />
+                    <HomeSubmitButtonDisplay affiliateBanners="@datasAdsHomeBelow" />
 
                 </div>
 
@@ -124,10 +124,19 @@
 
 @code {
     private List<Violation> violations { get; set; } = new();
-    private List<AdBanner> datasAds = new();
+    private List<AdBanner> datasAdsHome = new();
+    private List<AdBanner> datasAdsHomeBelow = new();
 
     protected override async Task OnInitializedAsync()
     {
-        datasAds = (await AdBannerService.GetAllAsync()).ToList();
+        var allAds = (await AdBannerService.GetAllAsync()).ToList();
+
+        datasAdsHome = allAds
+            .Where(a => a.Placement == AdPlacement.HomeHeader)
+            .ToList();
+
+        datasAdsHomeBelow = allAds
+            .Where(a => a.Placement == AdPlacement.HomeBelow)
+            .ToList();
     }
 }
