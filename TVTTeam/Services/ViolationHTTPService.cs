@@ -60,21 +60,19 @@ public class ViolationHTTPService : IViolationHTTPService
     /// Hàm chuẩn hoá end-to-end:
     /// captcha OK -> GET HTML kết quả -> parse -> trả model
     /// </summary>
-    public async Task<TrafficViolationLookupResult?> LookupAsync(string plate, string captchaText, string loaiXe = "1")
+    public async Task<List<TrafficViolationLookupResult>?> LookupManyAsync(
+    string plate, string captchaText, string loaiXe = "1")
     {
         var raw = (await SubmitSearchAsync(plate, captchaText)).Trim();
 
-        // Heuristic fail phổ biến
-        if (raw == "404")
-            return null;
-
+        if (raw == "404") return null;
         if (raw.Contains("form-horizontal", StringComparison.OrdinalIgnoreCase)
             && raw.Contains("captcha", StringComparison.OrdinalIgnoreCase))
             return null;
 
         var html = await GetResultsHtmlAsync(plate, loaiXe);
 
-        return CsgtHtmlParser.ParseFormHorizontal(html);
+        return CsgtHtmlParser.ParseManyFormHorizontal(html);
     }
 
     public void DebugCookies()

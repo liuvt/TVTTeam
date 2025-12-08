@@ -10,7 +10,8 @@ public interface IViolationHTTPService
 
     Task<string> GetResultsHtmlAsync(string plate, string loaiXe = "1");
 
-    Task<TrafficViolationLookupResult?> LookupAsync(string plate, string captchaText, string loaiXe = "1");
+    Task<List<TrafficViolationLookupResult>?> LookupManyAsync(
+    string plate, string captchaText, string loaiXe = "1");
 
     void DebugCookies();
 }

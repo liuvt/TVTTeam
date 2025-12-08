@@ -7,6 +7,7 @@ namespace TVTTeam.Libraries.Extensions
 {
     public static class CsgtHtmlParser
     {
+        // ====== PARSE 1 BLOCK (giữ nguyên như bạn đang có) ======
         public static TrafficViolationLookupResult ParseFormHorizontal(string html)
         {
             var result = new TrafficViolationLookupResult
@@ -20,16 +21,13 @@ namespace TVTTeam.Libraries.Extensions
             var doc = new HtmlDocument();
             doc.LoadHtml(html);
 
-            // Ưu tiên khối form-horizontal có id bodyPrint...
             var container =
                 doc.DocumentNode.SelectSingleNode("//div[contains(@class,'form-horizontal') and starts-with(@id,'bodyPrint')]")
                 ?? doc.DocumentNode.SelectSingleNode("//div[contains(@class,'form-horizontal')]")
                 ?? doc.DocumentNode;
 
-            // Helper lấy value theo nhãn
             string? GetByLabel(string labelKey)
             {
-                // tìm label/span chứa text label
                 var labelNodes = container.SelectNodes(".//label") ?? new HtmlNodeCollection(null);
 
                 foreach (var lb in labelNodes)
@@ -37,7 +35,6 @@ namespace TVTTeam.Libraries.Extensions
                     var text = Clean(lb.InnerText);
                     if (ContainsKey(text, labelKey))
                     {
-                        // thường cấu trúc: label nằm trong .row, value ở div.col-md-9
                         var row = lb.Ancestors("div")
                                     .FirstOrDefault(a => a.GetAttributeValue("class", "").Contains("row"));
 
@@ -48,7 +45,6 @@ namespace TVTTeam.Libraries.Extensions
                             return string.IsNullOrWhiteSpace(valueText) ? null : valueText;
                         }
 
-                        // fallback: tìm sibling gần nhất
                         var parent = lb.ParentNode;
                         var siblingValue = parent?
                             .SelectSingleNode(".//following-sibling::div[contains(@class,'col-md-9')]");
@@ -61,7 +57,6 @@ namespace TVTTeam.Libraries.Extensions
                 return null;
             }
 
-            // Parse các field chính
             result.PlateNumber = GetByLabel("Biển kiểm soát") ?? string.Empty;
             result.PlateColorDescription = GetByLabel("Màu biển");
             result.VehicleType = GetByLabel("Loại phương tiện");
@@ -71,21 +66,79 @@ namespace TVTTeam.Libraries.Extensions
             result.DetectingUnit = GetByLabel("Đơn vị phát hiện vi phạm");
             result.ResolutionPlaceText = GetByLabel("Nơi giải quyết vụ việc");
 
-            // Parse trạng thái từ badge
             ParseStatus(container, result);
 
-            // Try parse datetime
             result.ViolationTime = TryParseViolationTime(result.ViolationTimeText);
 
-            // Parse danh sách đơn vị giải quyết (các div.form-group dạng dòng rời)
             result.ResolutionUnits = ParseResolutionUnits(container);
 
             return result;
         }
 
+        // ====== ✅ PARSE NHIỀU BLOCK TRONG CÙNG 1 form-horizontal ======
+        public static List<TrafficViolationLookupResult> ParseManyFormHorizontal(string html)
+        {
+            var results = new List<TrafficViolationLookupResult>();
+
+            if (string.IsNullOrWhiteSpace(html))
+                return results;
+
+            var doc = new HtmlDocument();
+            doc.LoadHtml(html);
+
+            var container =
+                doc.DocumentNode.SelectSingleNode("//div[contains(@class,'form-horizontal') and starts-with(@id,'bodyPrint')]")
+                ?? doc.DocumentNode.SelectSingleNode("//div[contains(@class,'form-horizontal')]");
+
+            if (container == null)
+                return results;
+
+            // Tách theo <hr> là cách ổn định nhất với layout bạn đưa
+            var segments = new List<List<HtmlNode>>();
+            var current = new List<HtmlNode>();
+
+            foreach (var node in container.ChildNodes)
+            {
+                if (node.Name.Equals("hr", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (current.Count > 0)
+                    {
+                        segments.Add(current);
+                        current = new List<HtmlNode>();
+                    }
+                    continue;
+                }
+
+                // bỏ text node rỗng
+                if (node.NodeType == HtmlNodeType.Text && string.IsNullOrWhiteSpace(node.InnerText))
+                    continue;
+
+                current.Add(node);
+            }
+
+            if (current.Count > 0)
+                segments.Add(current);
+
+            // Build html fragment cho từng segment rồi parse lại bằng hàm cũ
+            foreach (var seg in segments)
+            {
+                var fragmentHtml =
+                    "<div class='form-horizontal'>" +
+                    string.Concat(seg.Select(n => n.OuterHtml)) +
+                    "</div>";
+
+                var one = ParseFormHorizontal(fragmentHtml);
+
+                // Chỉ add nếu có biển số (tránh add block rỗng)
+                if (!string.IsNullOrWhiteSpace(one.PlateNumber))
+                    results.Add(one);
+            }
+
+            return results;
+        }
+
         private static void ParseStatus(HtmlNode container, TrafficViolationLookupResult result)
         {
-            // tìm row có label "Trạng thái"
             var labelNodes = container.SelectNodes(".//label") ?? new HtmlNodeCollection(null);
 
             foreach (var lb in labelNodes)
@@ -104,7 +157,6 @@ namespace TVTTeam.Libraries.Extensions
                 result.StatusText = Clean(badge.InnerText);
 
                 var cls = badge.GetAttributeValue("class", "");
-                // lấy class phụ như text-danger/text-success nếu có
                 var match = Regex.Match(cls, @"\btext-\w+\b", RegexOptions.IgnoreCase);
                 result.StatusCssClass = match.Success ? match.Value : null;
 
@@ -117,13 +169,11 @@ namespace TVTTeam.Libraries.Extensions
             var units = new List<ResolutionUnit>();
             ResolutionUnit? current = null;
 
-            // Chỉ lấy các form-group trực tiếp dưới form-horizontal (nơi chứa dòng 1., Địa chỉ, SĐT)
             var directGroups = container.ChildNodes
                 .Where(n => n.Name.Equals("div", StringComparison.OrdinalIgnoreCase)
                             && n.GetAttributeValue("class", "").Contains("form-group"))
                 .ToList();
 
-            // Regex: "1. Tên đơn vị"
             var nameRegex = new Regex(@"^\s*(\d+)\.\s*(.+)$");
 
             foreach (var g in directGroups)
@@ -131,8 +181,6 @@ namespace TVTTeam.Libraries.Extensions
                 var text = Clean(g.InnerText);
                 if (string.IsNullOrWhiteSpace(text)) continue;
 
-                // Bỏ qua các group dạng row-label-value ở phần trên
-                // Heuristic: nếu có "Biển kiểm soát", "Màu biển", ... thì skip
                 if (ContainsKey(text, "Biển kiểm soát")
                     || ContainsKey(text, "Màu biển")
                     || ContainsKey(text, "Loại phương tiện")
@@ -186,26 +234,20 @@ namespace TVTTeam.Libraries.Extensions
         private static DateTime? TryParseViolationTime(string? text)
         {
             if (string.IsNullOrWhiteSpace(text)) return null;
-
             text = text.Trim();
 
             var vi = new CultureInfo("vi-VN");
-
             var formats = new[]
             {
-            "HH:mm, dd/MM/yyyy",
-            "H:mm, dd/MM/yyyy",
-            "HH:mm dd/MM/yyyy",
-            "H:mm dd/MM/yyyy"
-        };
+                "HH:mm, dd/MM/yyyy",
+                "H:mm, dd/MM/yyyy",
+                "HH:mm dd/MM/yyyy",
+                "H:mm dd/MM/yyyy"
+            };
 
-            if (DateTime.TryParseExact(text, formats, vi,
-                    DateTimeStyles.None, out var dt))
-            {
+            if (DateTime.TryParseExact(text, formats, vi, DateTimeStyles.None, out var dt))
                 return dt;
-            }
 
-            // fallback TryParse
             if (DateTime.TryParse(text, vi, DateTimeStyles.None, out dt))
                 return dt;
 
@@ -221,12 +263,8 @@ namespace TVTTeam.Libraries.Extensions
         {
             if (string.IsNullOrWhiteSpace(haystack)) return false;
 
-            // Normalize dấu ":" và khoảng trắng
-            var h = haystack.ToLowerInvariant();
-            var k = key.ToLowerInvariant();
-
-            h = h.Replace(":", "").Trim();
-            k = k.Replace(":", "").Trim();
+            var h = haystack.ToLowerInvariant().Replace(":", "").Trim();
+            var k = key.ToLowerInvariant().Replace(":", "").Trim();
 
             return h.Contains(k);
         }
