@@ -1,0 +1,190 @@
+﻿@page "/captcha-test"
+@rendermode @(new InteractiveServerRenderMode(prerender: true))
+@inject IViolationHTTPService ViolationService
+
+<h3>Tra cứu phương tiện vi phạm</h3>
+
+<div style="display:grid; gap:12px; max-width:820px;" class="mt-16">
+
+    <!-- Captcha -->
+    <div style="border:1px solid #e5e7eb; border-radius:10px; padding:12px;">
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <button @onclick="LoadCaptchaAsync" disabled="@IsLoadingCaptcha">
+                @(IsLoadingCaptcha ? "Đang tải..." : "Load Captcha")
+            </button>
+
+            @if (!string.IsNullOrWhiteSpace(CaptchaSrc))
+            {
+                <img src="@CaptchaSrc" alt="captcha"
+                     style="height:60px; border:1px solid #ddd; border-radius:6px; padding:4px;" />
+            }
+        </div>
+    </div>
+
+    <!-- Form nhập -->
+    <div style="border:1px solid #e5e7eb; border-radius:10px; padding:12px;">
+        <div style="display:grid; grid-template-columns: 1fr 120px; gap:10px;">
+            <input placeholder="Biển số (VD: 94H-010.48)"
+                   @bind="Plate" @bind:event="oninput" />
+
+            <select @bind="LoaiXe">
+                <option value="1">Ô tô</option>
+                <option value="2">Xe máy</option>
+            </select>
+
+            <input placeholder="Nhập captcha"
+                   @bind="CaptchaText" @bind:event="oninput"
+                   style="grid-column: 1 / -1;" />
+        </div>
+
+        <div style="margin-top:10px; display:flex; gap:8px;">
+            <button @onclick="SearchAsync" disabled="@IsSearching">
+                @(IsSearching ? "Đang tra cứu..." : "Tra cứu")
+            </button>
+            <button @onclick="ClearAsync" disabled="@IsSearching">Xóa</button>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Error))
+        {
+            <div style="margin-top:8px; color:#b91c1c;">
+                @Error
+            </div>
+        }
+    </div>
+
+    <!-- Kết quả -->
+    <div style="border:1px solid #e5e7eb; border-radius:10px; padding:12px;">
+        @if (Result == null)
+        {
+            <div style="color:#6b7280;">Chưa có kết quả.</div>
+        }
+        else
+        {
+            <div style="display:grid; gap:6px;">
+                <div><b>Biển kiểm soát:</b> @Result.PlateNumber</div>
+                <div><b>Màu biển:</b> @Result.PlateColorDescription</div>
+                <div><b>Loại phương tiện:</b> @Result.VehicleType</div>
+                <div><b>Thời gian vi phạm:</b> @Result.ViolationTimeText</div>
+                <div><b>Địa điểm vi phạm:</b> @Result.ViolationLocation</div>
+                <div><b>Hành vi vi phạm:</b> @Result.ViolationBehavior</div>
+                <div><b>Trạng thái:</b> @Result.StatusText</div>
+                <div><b>Đơn vị phát hiện:</b> @Result.DetectingUnit</div>
+                <div><b>Nơi giải quyết (ô chính):</b> @Result.ResolutionPlaceText</div>
+
+                @if (Result.ResolutionUnits?.Any() == true)
+                {
+                    <hr />
+                    <div><b>Danh sách nơi giải quyết:</b></div>
+                    <ul>
+                        @foreach (var u in Result.ResolutionUnits)
+                        {
+                            <li style="margin-bottom:6px;">
+                                <div><b>@u.Index. @u.Name</b></div>
+                                @if (!string.IsNullOrWhiteSpace(u.Address))
+                                {
+                                    <div>Địa chỉ: @u.Address</div>
+                                }
+                                @if (!string.IsNullOrWhiteSpace(u.Phone))
+                                {
+                                    <div>SĐT: @u.Phone</div>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private bool IsLoadingCaptcha;
+    private bool IsSearching;
+
+    private string? CaptchaSrc;
+    private string Plate = "";
+    private string CaptchaText = "";
+    private string LoaiXe = "1";
+
+    private string? Error;
+    private TrafficViolationLookupResult? Result;
+
+    private async Task LoadCaptchaAsync()
+    {
+        try
+        {
+            Error = null;
+            Result = null;
+            IsLoadingCaptcha = true;
+
+            var (bytes, contentType) =
+                await ViolationService.GetImageAsync("lib/captcha/captcha.class.php");
+
+            CaptchaSrc = $"data:{contentType};base64,{Convert.ToBase64String(bytes)}";
+        }
+        catch (Exception ex)
+        {
+            Error = "Không tải được captcha: " + ex.Message;
+        }
+        finally
+        {
+            IsLoadingCaptcha = false;
+        }
+    }
+
+    private async Task SearchAsync()
+    {
+        Error = null;
+        Result = null;
+
+        if (string.IsNullOrWhiteSpace(CaptchaSrc))
+        {
+            Error = "Bạn cần load captcha trước.";
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(Plate))
+        {
+            Error = "Vui lòng nhập biển số.";
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(CaptchaText))
+        {
+            Error = "Vui lòng nhập captcha.";
+            return;
+        }
+
+        try
+        {
+            IsSearching = true;
+
+            // ✅ Gọi trực tiếp service, không qua Controller
+            var data = await ViolationService.LookupAsync(
+                Plate.Trim(), CaptchaText.Trim(), LoaiXe);
+
+            if (data == null)
+            {
+                Error = "Captcha sai hoặc session không hợp lệ. Hãy load captcha mới.";
+                return;
+            }
+
+            Result = data;
+        }
+        catch (Exception ex)
+        {
+            Error = "Tra cứu lỗi: " + ex.Message;
+        }
+        finally
+        {
+            IsSearching = false;
+        }
+    }
+
+    private Task ClearAsync()
+    {
+        Plate = "";
+        CaptchaText = "";
+        Error = null;
+        Result = null;
+        return Task.CompletedTask;
+    }
+}

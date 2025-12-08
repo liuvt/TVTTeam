@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.Filters;
+using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using TVTTeam.Components;
 using TVTTeam.Data;
@@ -35,6 +37,7 @@ builder.Services.AddEndpointsApiExplorer();
 
 // API: call HTTP client Hub để lấy dữ liệu API từ bên ngoài
 builder.Services.AddHttpClient();
+builder.Services.AddScoped<CookieContainer>();
 
 //Add identity
 builder.Services.AddIdentity<AppUser, IdentityRole>()
@@ -61,6 +64,48 @@ builder.Services.AddHttpClient("n8n", client =>
     client.BaseAddress = new Uri(
         builder.Configuration["API:BackEnd"]
         ?? throw new InvalidOperationException("Missing API:BackEnd"));
+});
+
+// Create HttpClient for CSGT
+builder.Services.AddHttpClient("csgt", client =>
+{
+    client.BaseAddress = new Uri("https://www.csgt.vn/");
+    client.Timeout = TimeSpan.FromSeconds(30);
+
+    client.DefaultRequestHeaders.TryAddWithoutValidation(
+        "Accept",
+        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,image/*,*/*;q=0.8"
+    );
+
+    client.DefaultRequestHeaders.TryAddWithoutValidation(
+        "Accept-Language",
+        "vi-VN,vi;q=0.9,en-US;q=0.6,en;q=0.5"
+    );
+
+    client.DefaultRequestHeaders.TryAddWithoutValidation(
+        "User-Agent",
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
+    );
+
+    client.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue
+    {
+        NoCache = true,
+        NoStore = true
+    };
+})
+.ConfigurePrimaryHttpMessageHandler(sp =>
+{
+    var jar = sp.GetRequiredService<CookieContainer>();
+
+    return new HttpClientHandler
+    {
+        UseCookies = true,
+        CookieContainer = jar,
+        AllowAutoRedirect = true,
+        AutomaticDecompression = DecompressionMethods.GZip
+                               | DecompressionMethods.Deflate
+                               | DecompressionMethods.Brotli
+    };
 });
 
 // API: Add Jwt, Gooogle Authentication
@@ -113,10 +158,11 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IAdBannerService, AdBannerService>();
 builder.Services.AddScoped<IBlogService, BlogService>();
 
+//For Other service
+builder.Services.AddScoped<IViolationHTTPService, ViolationHTTPService>();
 
 //For Google Sheets
 builder.Services.AddScoped<IAuthService, AuthService>();
-
 #endregion
 
 #region Font-end Register services
