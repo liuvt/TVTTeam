@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Net.Http.Headers;
 using TVTTeam.Libraries.Extensions;
 using TVTTeam.Libraries.Models;
 using TVTTeam.Services.Interfaces;
@@ -10,10 +11,46 @@ public class ViolationHTTPService : IViolationHTTPService
     private readonly HttpClient _httpClient;
     private readonly CookieContainer _cookieContainer;
 
-    public ViolationHTTPService(IHttpClientFactory httpClientFactory, CookieContainer cookieContainer)
+    public ViolationHTTPService(CookieContainer cookieContainer)
     {
-        _httpClient = httpClientFactory.CreateClient("csgt");
         _cookieContainer = cookieContainer;
+
+        var handler = new HttpClientHandler
+        {
+            UseCookies = true,
+            CookieContainer = _cookieContainer,
+            AllowAutoRedirect = true,
+            AutomaticDecompression = DecompressionMethods.GZip
+                                   | DecompressionMethods.Deflate
+                                   | DecompressionMethods.Brotli
+        };
+
+        _httpClient = new HttpClient(handler)
+        {
+            BaseAddress = new Uri("https://www.csgt.vn/")
+        };
+
+        _httpClient.DefaultRequestHeaders.TryAddWithoutValidation(
+            "Accept",
+            "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,image/*,*/*;q=0.8"
+        );
+
+        _httpClient.DefaultRequestHeaders.TryAddWithoutValidation(
+            "Accept-Language",
+            "vi-VN,vi;q=0.9,en-US;q=0.6,en;q=0.5"
+        );
+
+        _httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+            "AppleWebKit/537.36 (KHTML, like Gecko) " +
+            "Chrome/143.0.0.0 Safari/537.36"
+        );
+
+        _httpClient.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue
+        {
+            NoCache = true,
+            NoStore = true
+        };
     }
 
     public async Task<(byte[] Bytes, string ContentType)> GetImageAsync(string relativeUrl)
