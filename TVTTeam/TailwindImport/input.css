@@ -14,4 +14,14 @@
     [data-tvt-carousel-track] {
         -webkit-overflow-scrolling: touch;
     }
+
+    /* Blazor Server reconnect overlay */
+    #components-reconnect-modal {
+        display: none !important;
+    }
+
+    /* Blazor error UI (mặc định trong template) */
+    #blazor-error-ui {
+        display: none !important;
+    }
 }

@@ -1640,6 +1640,12 @@
   [data-tvt-carousel-track] {
     -webkit-overflow-scrolling: touch;
   }
+  #components-reconnect-modal {
+    display: none !important;
+  }
+  #blazor-error-ui {
+    display: none !important;
+  }
 }
 @property --tw-translate-x {
   syntax: "*";
