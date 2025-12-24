@@ -30,6 +30,10 @@ public class Violation
     [JsonPropertyName("Đơn vị phát hiện vi phạm")]
     public string? detectingUnit { get; set; }
 
+    [JsonPropertyName("Nơi giải quyết vụ việc")]
+    public string? resolutionPlaceText { get; set; }
+
+
     // JSON không có => property sẽ là null
     public string? caseHandlingUnit { get; set; }
 }

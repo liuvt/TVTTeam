@@ -65,48 +65,6 @@ builder.Services.AddHttpClient("n8n", client =>
         ?? throw new InvalidOperationException("Missing API:BackEnd"));
 });
 
-// Create HttpClient for CSGT
-builder.Services.AddHttpClient("csgt", client =>
-{
-    client.BaseAddress = new Uri("https://www.csgt.vn/");
-    client.Timeout = TimeSpan.FromSeconds(30);
-
-    client.DefaultRequestHeaders.TryAddWithoutValidation(
-        "Accept",
-        "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,image/*,*/*;q=0.8"
-    );
-
-    client.DefaultRequestHeaders.TryAddWithoutValidation(
-        "Accept-Language",
-        "vi-VN,vi;q=0.9,en-US;q=0.6,en;q=0.5"
-    );
-
-    client.DefaultRequestHeaders.TryAddWithoutValidation(
-        "User-Agent",
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36"
-    );
-
-    client.DefaultRequestHeaders.CacheControl = new CacheControlHeaderValue
-    {
-        NoCache = true,
-        NoStore = true
-    };
-})
-.ConfigurePrimaryHttpMessageHandler(sp =>
-{
-    var jar = sp.GetRequiredService<CookieContainer>();
-
-    return new HttpClientHandler
-    {
-        UseCookies = true,
-        CookieContainer = jar,
-        AllowAutoRedirect = true,
-        AutomaticDecompression = DecompressionMethods.GZip
-                               | DecompressionMethods.Deflate
-                               | DecompressionMethods.Brotli
-    };
-});
-
 // API: Add Jwt, Gooogle Authentication
 builder.Services.AddAuthentication(options =>
 {

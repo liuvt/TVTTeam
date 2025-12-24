@@ -6,7 +6,7 @@
         // tránh gắn event nhiều lần nếu Blazor render lại
         if (root.dataset.tvtInited === "1") return;
         root.dataset.tvtInited = "1";
-        console.log('Init tvtCarousel', root);
+        // console.log('Init tvtCarousel', root);
         const track = root.querySelector('[data-tvt-carousel-track]');
         const items = root.querySelectorAll('[data-tvt-carousel-item]');
         const dots = root.querySelectorAll('[data-tvt-carousel-dot]');

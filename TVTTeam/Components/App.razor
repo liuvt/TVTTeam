@@ -5,14 +5,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-    <link rel="icon" type="image/svg+xml" href="/imgs/tvtteamicon.svg" />
 
     <script src="imgs/js/detectdrive.js"></script>
+    <link rel="icon" type="image/svg" href="/imgs/tvtteamicon.svg" />
 
     <!-- Load Tailwind -->
-    <link rel="stylesheet" href="@Assets["imgs/css/tailwindcss.css"]" />
+    <link rel="stylesheet" href="@(Assets["imgs/css/tailwindcss.css"])" />
     <ImportMap />
     <HeadOutlet />
+    
 </head>
 
 <body>
@@ -20,7 +21,7 @@
     <Routes />
 
     <script src="_framework/blazor.web.js"></script>
-    <script src="/imgs/js/auto-open.js"></script>
-    <script src="/imgs/js/tvtCarousel.js"></script>
+    <script src="imgs/js/auto-open.js"></script>
+    <script src="imgs/js/tvtCarousel.js"></script>
 </body>
 </html>
