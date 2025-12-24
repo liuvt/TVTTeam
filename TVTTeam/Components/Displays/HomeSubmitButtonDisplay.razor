@@ -80,7 +80,12 @@
                 type="button"
                 @onmousedown="SubmitForm"
                 disabled="@isLoading">
-            @if (isLoading || !isInteractive)
+            @if (!isInteractive)
+            {
+                <span class="mr-2 inline-flex h-4 w-4 animate-spin rounded-full border-[2px] border-white border-t-transparent"></span>
+                <span>Đang tải...</span>
+            }
+            else if (isLoading)
             {
                 <span class="mr-2 inline-flex h-4 w-4 animate-spin rounded-full border-[2px] border-white border-t-transparent"></span>
                 <span>Đang tra cứu...</span>
@@ -188,8 +193,11 @@
                         <dt class="font-medium tracking-wide text-[11px] text-slate-400 uppercase">Hành vi</dt>
                         <dd class="text-slate-800">@v.violationBehavior</dd>
 
-                        <dt class="font-medium tracking-wide text-[11px] text-slate-400 uppercase">Đơn vị</dt>
+                        <dt class="font-medium tracking-wide text-[11px] text-slate-400 uppercase">Đơn vị phát hiện</dt>
                         <dd class="text-slate-800">@v.detectingUnit</dd>
+
+                        <dt class="font-medium tracking-wide text-[11px] text-slate-400 uppercase">Nơi xử lý</dt>
+                        <dd class="text-slate-800">@v.resolutionPlaceText</dd>
                     </dl>
                 </div>
             </section>
@@ -262,6 +270,7 @@ else
             StateHasChanged();
         }
     }
+
     private async Task SubmitForm()
     {
 
