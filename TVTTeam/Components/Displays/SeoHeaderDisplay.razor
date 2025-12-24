@@ -26,7 +26,7 @@
               "@@type": "WebSite",
               "name": "Tiện Ích Tài Xế",
               "url": "@Nav.BaseUri",
-              "description": "@PageDescription",
+              "description": "@((MarkupString)PageDescription)",
               "inLanguage": "vi-VN",
               "publisher": {
                 "@@type": "Organization",
@@ -45,7 +45,7 @@
               "@@type": "Organization",
               "name": "TVT Team",
               "url": "@Nav.BaseUri",
-              "logo": "@AbsoluteImageUrl",
+              "logo": "@((MarkupString)AbsoluteImageUrl)",
               "email": "mailto:tvtteam2025@gmail.com",
               "description": "TVT Team phát triển nền tảng Tiện Ích Tài Xế, hỗ trợ tài xế tra cứu phạt nguội và các tiện ích số.",
               "contactPoint": [
@@ -136,8 +136,11 @@
 
     [Inject] public NavigationManager Nav { get; set; } = default!;
 
-    private string PageTitle => Title ?? "Tiện Ích Tài Xế – Tra cứu phạt nguội ô tô theo biển số";
-    private string PageDescription => Description ?? "Tiện Ích Tài Xế hỗ trợ tài xế, taxi tra cứu phạt nguội, tin tức và các thông tin hữu ích, tối ưu cho sử dụng trên điện thoại.";
+    private string PageTitle => Title ?? $"Tiện Ích Tài Xế – Tra cứu phạt nguội ô tô theo biển số";
+
+    private const string DefaultDescription = "Tiện Ích Tài Xế hỗ trợ tài xế, taxi tra cứu phạt nguội, tin tức và các thông tin hữu ích, tối ưu cho sử dụng trên điện thoại.";
+
+    private string PageDescription => Description ?? DefaultDescription;
     private string PageImage => string.IsNullOrWhiteSpace(Image) ? "/imgs/banner.png" : Image!;
     private string AbsoluteImageUrl => GetAbsoluteUrl(PageImage);
 
