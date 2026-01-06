@@ -5,7 +5,7 @@
 
 @if (blog is not null && !string.IsNullOrWhiteSpace(blog.Title))
 {
-    <SeoHeaderDisplay Title="@($"Tin tức | {blog?.Title}")"
+    <HeaderSEODisplay Title="@($"Tin tức | {blog?.Title}")"
                       Description="@($"Tin tức | {blog?.Title}. {blog?.Summary}")"
                       Image="@blog?.CoverImageUrl" />
 }
