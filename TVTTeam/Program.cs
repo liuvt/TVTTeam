@@ -6,10 +6,11 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.Filters;
 using System.Net;
-using System.Net.Http.Headers;
 using System.Text;
 using TVTTeam.Components;
 using TVTTeam.Data;
+using TVTTeam.Libraries.Services;
+using TVTTeam.Libraries.Services.Interfaces;
 using TVTTeam.Services;
 using TVTTeam.Services.Interfaces;
 
@@ -107,7 +108,6 @@ builder.Services.AddSwaggerGen(
     }
 );
 
-
 #region Back-end Register serivces
 //ASP.NET Core server – Web API, MVC controller : [Authorize]
 builder.Services.AddAuthorization();
@@ -120,6 +120,7 @@ builder.Services.AddScoped<IViolationHTTPService, ViolationHTTPService>();
 
 //For Google Sheets
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<INotificationServices, NotificationServices>();
 #endregion
 
 #region Font-end Register services
@@ -139,7 +140,7 @@ builder.Services.AddScoped<IViolationService, ViolationService>();
 
 builder.Services.AddAntiforgery(options =>
 {
-    options.Cookie.Name = "TaxiNT.AntiForgery.v2.1";
+    options.Cookie.Name = "TVTTeam.AntiForgery.v2.1";
     options.Cookie.SameSite = SameSiteMode.Lax; // tránh bị chặn bởi Facebook WebView
     options.Cookie.HttpOnly = true;
 
@@ -189,7 +190,26 @@ app.UseForwardedHeaders(new ForwardedHeadersOptions
 {
     ForwardedHeaders = ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost
 });
+// FIX HEAD 405 (đặt ngay sau ForwardedHeaders, trước Routing)
+app.Use(async (ctx, next) =>
+{
+    if (HttpMethods.IsHead(ctx.Request.Method))
+    {
+        // Chuyển HEAD -> GET để match endpoint GET (Blazor/RazorComponents)
+        ctx.Request.Method = HttpMethods.Get;
 
+        // Nhưng vẫn đảm bảo không trả body như chuẩn HEAD
+        var originalBody = ctx.Response.Body;
+        ctx.Response.Body = Stream.Null;
+
+        await next();
+
+        ctx.Response.Body = originalBody;
+        return;
+    }
+
+    await next();
+});
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

@@ -96,6 +96,9 @@
             }
         </button>
 
+        <!--GET NOTIFICATION-->
+        <HomeSubmitNotificationDisplay />
+
     </div>
 </section>
 
@@ -300,7 +303,7 @@ else
         }
         catch (Exception ex)
         {
-            errorMessage = "Có lỗi xảy ra khi tra cứu. Vui lòng thử lại sau.";
+            errorMessage = "Không kết nối được đến Cổng CSGT. Vui lòng thử lại!";
             Console.WriteLine(ex);
         }
         finally

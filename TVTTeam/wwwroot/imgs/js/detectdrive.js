@@ -4,3 +4,4 @@
     document.documentElement.classList.add(className); // <html>
     console.log(`Detected OS: ${isMac ? "macOS" : "Windows"}`);
 };
+
