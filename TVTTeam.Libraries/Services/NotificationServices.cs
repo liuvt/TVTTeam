@@ -21,6 +21,7 @@ public class NotificationServices : INotificationServices
 
     // For Sheet
     private readonly string sheetRegister = "Đăng ký";
+    private readonly string sheetFbMessage = "FbMessage";
 
     public NotificationServices()
     {
@@ -81,7 +82,7 @@ public class NotificationServices : INotificationServices
     #endregion
 
 
-    #region Cập nhật lại token trên sheet sau khi đăng nhập thành công
+    #region Cập nhật 
     public async Task<string> PostGGNotification(GGNotification dt)
     {
         try
@@ -137,4 +138,5 @@ public class NotificationServices : INotificationServices
         }
     }
     #endregion
+
 }
