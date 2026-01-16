@@ -68,7 +68,7 @@
     private string PageTitle => Title ?? "Tiện Ích Tài Xế – Tra cứu phạt nguội ô tô theo biển số";
     private string PageDescription => Description ?? "Tiện Ích Tài Xế hỗ trợ tra cứu phạt nguội theo biển số, tối ưu cho tài xế.";
     // Nếu không truyền Image => dùng Logo
-    private string PageLogo => string.IsNullOrWhiteSpace(Logo) ? "/imgs/favicon-512x512.png" : Logo!;
+    private string PageLogo => string.IsNullOrWhiteSpace(Logo) ? "/logo.png" : Logo!;
     private string PageImage => string.IsNullOrWhiteSpace(Image) ? PageLogo : Image!;
 
     private string CanonicalUrl => new Uri(Nav.Uri).GetLeftPart(UriPartial.Path);
@@ -189,7 +189,7 @@
 
     private string GetAbsoluteUrl(string path)
     {
-        if (string.IsNullOrWhiteSpace(path)) path = "/imgs/favicon-512x512.png";
+        if (string.IsNullOrWhiteSpace(path)) path = "/logo.png";
         if (path.StartsWith("http")) return path;
         return Nav.BaseUri.TrimEnd('/') + "/" + path.TrimStart('/');
     }
