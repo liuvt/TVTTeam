@@ -1,8 +1,6 @@
-﻿
-using System.Text.Json.Serialization;
+﻿using System.Text.Json.Serialization;
 
 namespace TVTTeam.Libraries.Models;
-
 
 public class Violation
 {

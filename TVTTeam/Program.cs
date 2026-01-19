@@ -115,9 +115,6 @@ builder.Services.AddAuthorization();
 builder.Services.AddScoped<IAdBannerService, AdBannerService>();
 builder.Services.AddScoped<IBlogService, BlogService>();
 
-//For Other service
-builder.Services.AddScoped<IViolationHTTPService, ViolationHTTPService>();
-
 //For Google Sheets
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<INotificationServices, NotificationServices>();

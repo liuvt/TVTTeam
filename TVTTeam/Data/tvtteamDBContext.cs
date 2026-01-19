@@ -30,7 +30,7 @@ public partial class tvtteamDBContext : IdentityDbContext<AppUser>
                     throw new InvalidOperationException("Can't find ConnectionStrings in appsettings.json!")
             );
         }
-
+             
     }
 }
 
