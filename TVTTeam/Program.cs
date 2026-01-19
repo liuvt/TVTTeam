@@ -66,14 +66,6 @@ builder.Services.AddHttpClient("n8n", client =>
         ?? throw new InvalidOperationException("Missing API:BackEnd"));
 });
 
-builder.Services.AddHttpClient<IBananaService, BananaService>("banana", client =>
-{
-    client.BaseAddress = new Uri(
-        builder.Configuration["BananaSettings:BackEnd"]
-         ?? throw new InvalidOperationException("Missing BananaSettings:BackEnd"));
-});
-
-
 // API: Add Jwt, Gooogle Authentication
 builder.Services.AddAuthentication(options =>
 {
@@ -122,9 +114,6 @@ builder.Services.AddAuthorization();
 //For SQL Server
 builder.Services.AddScoped<IAdBannerService, AdBannerService>();
 builder.Services.AddScoped<IBlogService, BlogService>();
-
-//For Google AI
-builder.Services.AddScoped<IBananaService, BananaService>();
 
 //For Google Sheets
 builder.Services.AddScoped<IAuthService, AuthService>();
